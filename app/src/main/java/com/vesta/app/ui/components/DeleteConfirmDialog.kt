@@ -24,26 +24,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.vesta.app.R
 import com.vesta.app.ui.theme.Card
 import com.vesta.app.ui.theme.Error
 import com.vesta.app.ui.theme.TextPrimary
 import com.vesta.app.ui.theme.TextSecondary
 
-/**
- * Diálogo de confirmación de borrado con diseño glass:
- * icono rojo, título, mensaje, botones Delete (rojo) y Cancel (secundario) apilados.
- */
 @Composable
 fun DeleteConfirmDialog(
     onDismissRequest: () -> Unit,
     onConfirm: () -> Unit,
-    title: String = "Delete Invoice?",
-    message: String = "This action cannot be undone. All data associated with this invoice will be lost."
+    title: String? = null,
+    message: String? = null
 ) {
+    val resolvedTitle = title ?: stringResource(R.string.delete_invoice_title)
+    val resolvedMessage = message ?: stringResource(R.string.delete_invoice_message)
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(
@@ -80,13 +80,13 @@ fun DeleteConfirmDialog(
                 }
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = title,
+                    text = resolvedTitle,
                     style = MaterialTheme.typography.titleLarge,
                     color = TextPrimary
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = message,
+                    text = resolvedMessage,
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary,
                     textAlign = TextAlign.Center
@@ -109,7 +109,7 @@ fun DeleteConfirmDialog(
                         contentPadding = PaddingValues(0.dp),
                         elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp)
                     ) {
-                        Text("Delete", style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.delete), style = MaterialTheme.typography.labelLarge)
                     }
                     Button(
                         onClick = onDismissRequest,
@@ -124,7 +124,7 @@ fun DeleteConfirmDialog(
                         contentPadding = PaddingValues(0.dp),
                         elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp)
                     ) {
-                        Text("Cancel", style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.cancel), style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }

@@ -1,15 +1,107 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Vesta</string>
-    <string name="chart_section_title">Gastos del mes</string>
-    <string name="chart_by_day">Por día</string>
-    <string name="chart_by_week">Por semana</string>
-    <string name="chart_empty_hint">No hay gastos registrados en este mes.</string>
-    <string name="chart_month_prev">Mes anterior</string>
-    <string name="chart_month_next">Mes siguiente</string>
-    <string name="chart_content_description">Gastos del mes %1$s, vista %2$s, total %3$s</string>
-    <string name="chart_view_day">por día</string>
-    <string name="chart_view_week">por semana</string>
+
+    <!-- Common -->
+    <string name="back">Back</string>
+    <string name="add">Add</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="loading">Loading…</string>
+    <string name="em_dash">—</string>
+    <string name="amount_placeholder">0.00</string>
+    <string name="qty_placeholder">1</string>
+    <string name="date_placeholder">YYYY-MM-DD</string>
+
+    <!-- Dashboard -->
+    <string name="brand_title">VESTA</string>
+    <string name="dashboard">Dashboard</string>
+    <string name="settings">Settings</string>
+    <string name="budget_overview">Budget Overview</string>
+    <string name="monthly_goal">Monthly Goal</string>
+    <string name="budget_left">%1$s left</string>
+    <string name="budget_spent">%1$s spent</string>
+    <string name="recent_invoices">Recent Invoices</string>
+    <string name="view_all">View All</string>
+    <string name="no_invoices_yet_add">No invoices yet. Tap + to add one.</string>
+
+    <!-- Invoices list -->
+    <string name="invoices">Invoices</string>
+    <string name="search_placeholder">Search client, notes, products…</string>
+    <string name="no_invoices_match">No invoices match your search.</string>
+    <string name="no_invoices_yet">No invoices yet.</string>
+
+    <!-- Invoice detail -->
+    <string name="invoice_details">Invoice Details</string>
+    <string name="invoice_amount">INVOICE AMOUNT</string>
+    <string name="paid_on">Paid on %1$s</string>
+    <string name="client_merchant">CLIENT / MERCHANT</string>
+    <string name="category">CATEGORY</string>
+    <string name="description">Description</string>
+    <string name="description_label">DESCRIPTION</string>
+    <string name="no_description">No description.</string>
+    <string name="products">PRODUCTS</string>
+    <string name="product_qty_price">%1$s × %2$s</string>
+    <string name="type_income">Income</string>
+    <string name="type_expense">Expense</string>
+
+    <!-- Invoice form -->
+    <string name="new_invoice">New Invoice</string>
+    <string name="edit_invoice">Edit Invoice</string>
+    <string name="client_name">Client Name</string>
+    <string name="client_name_placeholder">Who is this for?</string>
+    <string name="due_date">Due Date</string>
+    <string name="description_placeholder">What\'s the project about?</string>
+    <string name="products_optional">PRODUCTS (OPTIONAL)</string>
+    <string name="products_help">If you add lines, the invoice total is the sum of quantity × unit price. Leave empty to enter a single amount above.</string>
+    <string name="add_product_line">Add product line</string>
+    <string name="save_invoice">Save Invoice</string>
+    <string name="update_invoice">Update Invoice</string>
+    <string name="product_line_title">PRODUCT %1$d</string>
+    <string name="remove_line">Remove line</string>
+    <string name="product_name">Product name</string>
+    <string name="product_name_placeholder">e.g. Office supplies</string>
+    <string name="qty">Qty</string>
+    <string name="unit_price">Unit price</string>
+    <string name="form_validation_error">Check client name, due date (YYYY-MM-DD), and either a valid amount or complete product lines (name, quantity &gt; 0, unit price).</string>
+    <string name="invoice_saved_success">Invoice saved successfully</string>
+    <string name="invoice_updated_success">Invoice updated successfully</string>
+
+    <!-- Delete dialog -->
+    <string name="delete_invoice_title">Delete invoice?</string>
+    <string name="delete_invoice_message">This action cannot be undone. All data associated with this invoice will be lost.</string>
+
+    <!-- Settings -->
+    <string name="monthly_goal_label">Monthly goal (%1$s)</string>
+    <string name="monthly_goal_placeholder">3000</string>
+    <string name="section_currency">Currency</string>
+    <string name="currency_help">Amounts are stored in euro and converted when you choose US dollar (1 € ≈ %1$s $).</string>
+    <string name="currency_euro">Euro</string>
+    <string name="currency_dollar">Dollar</string>
+    <string name="section_brand_color">Brand color</string>
+    <string name="brand_color_help">Accent for buttons and highlights app-wide.</string>
+    <string name="recent_invoices_count">Recent invoices count</string>
+    <string name="recent_count_placeholder">5</string>
+    <string name="section_language">Language</string>
+    <string name="language_english">English</string>
+    <string name="language_spanish">Spanish</string>
+    <string name="section_about">About</string>
+    <string name="version_format">Version %1$s</string>
+    <string name="save_settings">Save settings</string>
+    <string name="settings_saved">Settings saved</string>
+    <string name="settings_validation_error">Check monthly goal (&gt; 0) and recent count (1–20).</string>
+
+    <!-- Chart -->
+    <string name="chart_section_title">Monthly expenses</string>
+    <string name="chart_by_day">By day</string>
+    <string name="chart_by_week">By week</string>
+    <string name="chart_empty_hint">No expenses recorded this month.</string>
+    <string name="chart_month_prev">Previous month</string>
+    <string name="chart_month_next">Next month</string>
+    <string name="chart_content_description">Expenses for %1$s, %2$s view, total %3$s</string>
+    <string name="chart_view_day">by day</string>
+    <string name="chart_view_week">by week</string>
     <string name="chart_bar_day_cell_a11y_with_amount">%1$s, %2$s</string>
-    <string name="chart_bar_day_cell_a11y_no_spend">%1$s, sin gasto</string>
+    <string name="chart_bar_day_cell_a11y_no_spend">%1$s, no spending</string>
 </resources>

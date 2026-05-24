@@ -44,6 +44,7 @@ import com.vesta.app.ui.theme.TextMuted
 import com.vesta.app.ui.theme.TextPrimary
 import com.vesta.app.ui.theme.TextSecondary
 import com.vesta.app.ui.util.LocalCurrencyFormat
+import com.vesta.app.ui.util.appLocale
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -58,7 +59,7 @@ fun ExpensesBarChartSection(
     onNextMonth: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val monthTitle = chartMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault()))
+    val monthTitle = chartMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy", appLocale()))
     val primary = MaterialTheme.colorScheme.primary
     val onPrimary = MaterialTheme.colorScheme.onPrimary
     val money = LocalCurrencyFormat.current

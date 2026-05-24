@@ -13,7 +13,9 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.vesta.app.R
 import com.vesta.app.ui.components.VestaSnackbar
 import kotlinx.coroutines.launch
 import androidx.navigation.NavHostController
@@ -22,6 +24,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.vesta.app.data.model.AppLanguage
 import com.vesta.app.data.model.DisplayCurrency
 import com.vesta.app.data.repository.InvoiceRepository
 import com.vesta.app.ui.screens.DashboardScreen
@@ -34,17 +37,45 @@ import com.vesta.app.ui.viewmodel.DetailViewModelFactory
 import com.vesta.app.ui.viewmodel.FormViewModelFactory
 import com.vesta.app.ui.viewmodel.InvoicesViewModelFactory
 import com.vesta.app.ui.viewmodel.SettingsViewModelFactory
+import com.vesta.app.ui.viewmodel.SettingsSavedOutcome
+
+private fun navigateToDashboard(navController: NavHostController) {
+    navController.navigate(NavRoutes.Dashboard) {
+        popUpTo(navController.graph.startDestinationId) {
+            inclusive = false
+            saveState = false
+        }
+        launchSingleTop = true
+        restoreState = false
+    }
+}
 
 @Composable
 fun VestaNavHost(
     navController: NavHostController = rememberNavController(),
     repository: InvoiceRepository,
     onBrandArgbApplied: (Int) -> Unit = {},
-    onCurrencyApplied: (DisplayCurrency) -> Unit = {}
+    onCurrencyApplied: (DisplayCurrency) -> Unit = {},
+    onLanguageApplied: (AppLanguage) -> Unit = {}
 ) {
     var dashboardRefreshTrigger by remember { mutableIntStateOf(0) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val settingsSavedMessage = stringResource(R.string.settings_saved)
+
+    suspend fun handleSettingsSaved(outcome: SettingsSavedOutcome) {
+        dashboardRefreshTrigger++
+        navigateToDashboard(navController)
+        onBrandArgbApplied(outcome.brandArgb)
+        onCurrencyApplied(outcome.displayCurrency)
+        if (outcome.languageChanged) {
+            onLanguageApplied(outcome.appLanguage)
+        }
+        snackbarHostState.showSnackbar(
+            message = settingsSavedMessage,
+            duration = SnackbarDuration.Short
+        )
+    }
     fun onBackToDashboard() {
         dashboardRefreshTrigger++
         navController.popBackStack()
@@ -94,15 +125,14 @@ fun VestaNavHost(
                 onMonthlyGoalChange = settingsVm::setMonthlyGoalText,
                 onBrandArgbChange = settingsVm::setBrandArgb,
                 onDisplayCurrencyChange = settingsVm::setDisplayCurrency,
+                onAppLanguageChange = settingsVm::setAppLanguage,
                 onRecentCountChange = settingsVm::setRecentCountText,
                 onBack = {
                     dashboardRefreshTrigger++
                     navController.popBackStack()
                 },
                 onSaveRequest = settingsVm::save,
-                onReload = settingsVm::reload,
-                onBrandArgbApplied = onBrandArgbApplied,
-                onCurrencyApplied = onCurrencyApplied
+                onSettingsSaved = { outcome -> handleSettingsSaved(outcome) }
             )
         }
         composable(NavRoutes.Invoices) {

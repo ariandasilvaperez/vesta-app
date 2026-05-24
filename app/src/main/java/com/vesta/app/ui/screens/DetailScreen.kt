@@ -48,7 +48,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.vesta.app.R
 import com.vesta.app.data.entity.InvoiceProduct
 import com.vesta.app.data.model.InvoiceWithProducts
 import com.vesta.app.ui.theme.Background
@@ -59,6 +61,8 @@ import com.vesta.app.ui.theme.TextPrimary
 import com.vesta.app.ui.theme.TextSecondary
 import com.vesta.app.ui.util.CurrencyFormat
 import com.vesta.app.ui.util.LocalCurrencyFormat
+import com.vesta.app.ui.util.appLocale
+import com.vesta.app.ui.util.formatDueDateDisplay
 import kotlinx.coroutines.flow.StateFlow
 
 @Composable
@@ -83,15 +87,13 @@ fun DetailScreen(
     }
     val wpValue = wp
     if (wpValue == null) {
-        Text("Loading...", color = TextSecondary, modifier = Modifier.padding(Design.ScreenPadding))
+        Text(stringResource(R.string.loading), color = TextSecondary, modifier = Modifier.padding(Design.ScreenPadding))
         return
     }
     val inVoice = wpValue.invoice
     val products = wpValue.products
     val money = LocalCurrencyFormat.current
-    val dateStrShort = try {
-        java.text.SimpleDateFormat("MMM d, yyyy", java.util.Locale.US).format(java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).parse(inVoice.dueDate)!!)
-    } catch (_: Exception) { inVoice.dueDate }
+    val dateStrShort = formatDueDateDisplay(inVoice.dueDate, appLocale())
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -108,12 +110,12 @@ fun DetailScreen(
             IconButton(onClick = onBack) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.back),
                     tint = TextPrimary.copy(alpha = 0.8f)
                 )
             }
             Text(
-                "Invoice Details",
+                stringResource(R.string.invoice_details),
                 style = MaterialTheme.typography.titleLarge,
                 color = TextPrimary
             )
@@ -128,7 +130,7 @@ fun DetailScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                "INVOICE AMOUNT",
+                stringResource(R.string.invoice_amount),
                 style = MaterialTheme.typography.labelSmall,
                 color = TextSecondary.copy(alpha = 0.7f)
             )
@@ -156,7 +158,7 @@ fun DetailScreen(
             }
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                "Paid on $dateStrShort",
+                stringResource(R.string.paid_on, dateStrShort),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -165,20 +167,20 @@ fun DetailScreen(
         // Details list: cards with icon box + label + value
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             DetailRow(
-                label = "CLIENT / MERCHANT",
+                label = stringResource(R.string.client_merchant),
                 value = inVoice.clientName,
                 icon = Icons.Default.Store,
                 showChevron = true
             )
             DetailRow(
-                label = "CATEGORY",
-                value = inVoice.category ?: "—",
+                label = stringResource(R.string.category),
+                value = inVoice.category ?: stringResource(R.string.em_dash),
                 icon = Icons.Default.Category,
                 showChevron = false
             )
             DetailCardDescription(
-                label = "DESCRIPTION",
-                value = inVoice.description ?: "No description."
+                label = stringResource(R.string.description_label),
+                value = inVoice.description ?: stringResource(R.string.no_description)
             )
             if (products.isNotEmpty()) {
                 DetailCardProducts(products = products, money = money)
@@ -198,7 +200,7 @@ fun DetailScreen(
             ) {
                 Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.size(8.dp))
-                Text("Edit", color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.edit), color = MaterialTheme.colorScheme.primary)
             }
             OutlinedButton(
                 onClick = { showDeleteDialog = true },
@@ -209,7 +211,7 @@ fun DetailScreen(
             ) {
                 Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp), tint = Error)
                 Spacer(modifier = Modifier.size(8.dp))
-                Text("Delete", color = Error)
+                Text(stringResource(R.string.delete), color = Error)
             }
         }
     }
@@ -273,7 +275,7 @@ private fun DetailCardProducts(products: List<InvoiceProduct>, money: CurrencyFo
                     Icon(Icons.Default.Inventory2, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
                 }
                 Spacer(modifier = Modifier.size(16.dp))
-                Text("PRODUCTS", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                Text(stringResource(R.string.products), style = MaterialTheme.typography.labelSmall, color = TextSecondary)
             }
             Spacer(modifier = Modifier.height(12.dp))
             products.forEachIndexed { index, p ->
@@ -295,7 +297,11 @@ private fun DetailCardProducts(products: List<InvoiceProduct>, money: CurrencyFo
                             color = TextPrimary
                         )
                         Text(
-                            "${formatQty(p.quantity)} × ${money.format(p.unitPrice)}",
+                            stringResource(
+                                R.string.product_qty_price,
+                                formatQty(p.quantity),
+                                money.format(p.unitPrice)
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )

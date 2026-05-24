@@ -3,6 +3,7 @@ package com.vesta.app.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.vesta.app.data.model.AppLanguage
 import com.vesta.app.data.model.DisplayCurrency
 import com.vesta.app.data.repository.InvoiceRepository
 import com.vesta.app.data.util.CurrencyConverter
@@ -17,7 +18,20 @@ data class SettingsUiState(
     val brandArgb: Int = InvoiceRepository.DEFAULT_BRAND_ARGB,
     val recentCountText: String = "5",
     val displayCurrency: DisplayCurrency = DisplayCurrency.EUR,
+    val appLanguage: AppLanguage = AppLanguage.EN,
     val loaded: Boolean = false
+)
+
+sealed class SaveSettingsResult {
+    data object Invalid : SaveSettingsResult()
+    data class Ok(val languageChanged: Boolean) : SaveSettingsResult()
+}
+
+data class SettingsSavedOutcome(
+    val brandArgb: Int,
+    val displayCurrency: DisplayCurrency,
+    val appLanguage: AppLanguage,
+    val languageChanged: Boolean
 )
 
 class SettingsViewModel(
@@ -27,12 +41,16 @@ class SettingsViewModel(
     private val _state = MutableStateFlow(SettingsUiState())
     val state: StateFlow<SettingsUiState> = _state.asStateFlow()
 
+    private var languageAtLoad: AppLanguage = AppLanguage.EN
+
     init {
         viewModelScope.launch { load() }
     }
 
     suspend fun load() {
         val currency = repository.getDisplayCurrency()
+        val language = repository.getAppLanguage()
+        languageAtLoad = language
         val goalEur = repository.getMonthlyGoal()
         val recent = repository.getRecentInvoicesCount()
         val brandArgb = repository.getBrandArgb()
@@ -42,6 +60,7 @@ class SettingsViewModel(
             brandArgb = brandArgb,
             recentCountText = recent.toString(),
             displayCurrency = currency,
+            appLanguage = language,
             loaded = true
         )
     }
@@ -56,6 +75,10 @@ class SettingsViewModel(
 
     fun setRecentCountText(v: String) {
         _state.update { it.copy(recentCountText = v) }
+    }
+
+    fun setAppLanguage(v: AppLanguage) {
+        _state.update { it.copy(appLanguage = v) }
     }
 
     fun setDisplayCurrency(v: DisplayCurrency) {
@@ -77,20 +100,23 @@ class SettingsViewModel(
         load()
     }
 
-    suspend fun save(): Boolean {
+    suspend fun save(): SaveSettingsResult {
         val s = _state.value
         val amountStr = s.monthlyGoalText.replace(",", ".").replace(" ", "").trim()
-        val goalDisplay = amountStr.toDoubleOrNull()?.takeIf { it > 0 } ?: return false
+        val goalDisplay = amountStr.toDoubleOrNull()?.takeIf { it > 0 } ?: return SaveSettingsResult.Invalid
         val goalEur = CurrencyConverter.toCanonical(goalDisplay, s.displayCurrency)
-        val recent = s.recentCountText.trim().toIntOrNull()?.coerceIn(1, 20) ?: return false
+        val recent = s.recentCountText.trim().toIntOrNull()?.coerceIn(1, 20) ?: return SaveSettingsResult.Invalid
         return try {
             repository.setMonthlyGoal(goalEur)
             repository.setBrandArgb(s.brandArgb)
             repository.setRecentInvoicesCount(recent)
             repository.setDisplayCurrency(s.displayCurrency)
-            true
+            val languageChanged = s.appLanguage != languageAtLoad
+            repository.setAppLanguage(s.appLanguage)
+            if (languageChanged) languageAtLoad = s.appLanguage
+            SaveSettingsResult.Ok(languageChanged = languageChanged)
         } catch (_: Exception) {
-            false
+            SaveSettingsResult.Invalid
         }
     }
 }

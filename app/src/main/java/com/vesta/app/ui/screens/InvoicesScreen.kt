@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -32,7 +31,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.vesta.app.R
 import com.vesta.app.data.entity.Invoice
 import com.vesta.app.ui.components.InvoiceCard
 import com.vesta.app.ui.theme.Card as CardColor
@@ -62,9 +63,17 @@ fun InvoicesScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = TextPrimary)
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.back),
+                    tint = TextPrimary
+                )
             }
-            Text("Invoices", style = MaterialTheme.typography.headlineMedium, color = TextPrimary)
+            Text(
+                stringResource(R.string.invoices),
+                style = MaterialTheme.typography.headlineMedium,
+                color = TextPrimary
+            )
             IconButton(onClick = onAdd) {
                 Box(
                     modifier = Modifier
@@ -73,7 +82,12 @@ fun InvoicesScreen(
                         .background(primary),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Add", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(24.dp))
+                    Icon(
+                        Icons.Default.Add,
+                        contentDescription = stringResource(R.string.add),
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(24.dp)
+                    )
                 }
             }
         }
@@ -83,7 +97,7 @@ fun InvoicesScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = Design.ScreenPadding, vertical = 8.dp),
-            placeholder = { Text("Search client, notes, products…", color = TextSecondary) },
+            placeholder = { Text(stringResource(R.string.search_placeholder), color = TextSecondary) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = primary) },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = primary,
@@ -108,7 +122,11 @@ fun InvoicesScreen(
             if (list.isEmpty()) {
                 item {
                     Text(
-                        if (query.isNotBlank()) "No invoices match your search." else "No invoices yet.",
+                        if (query.isNotBlank()) {
+                            stringResource(R.string.no_invoices_match)
+                        } else {
+                            stringResource(R.string.no_invoices_yet)
+                        },
                         color = TextSecondary,
                         modifier = Modifier.padding(vertical = 24.dp)
                     )

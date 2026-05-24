@@ -20,12 +20,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.vesta.app.R
 import com.vesta.app.data.entity.Invoice
 import com.vesta.app.ui.theme.Card as CardColor
 import com.vesta.app.ui.theme.Design
 import com.vesta.app.ui.theme.TextPrimary
 import com.vesta.app.ui.theme.TextSecondary
+import com.vesta.app.ui.util.appLocale
+import com.vesta.app.ui.util.formatDueDateDisplay
 import com.vesta.app.ui.util.LocalCurrencyFormat
 
 @Composable
@@ -34,14 +38,13 @@ fun InvoiceCard(invoice: Invoice, onClick: () -> Unit) {
     val primary = MaterialTheme.colorScheme.primary
     val money = LocalCurrencyFormat.current
     val amountStr = money.formatSigned(invoice.amount, isIncome)
-    val dateStr = try {
-        java.text.SimpleDateFormat("MMM d, yyyy", java.util.Locale.US).format(
-            java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).parse(invoice.dueDate)!!
-        )
-    } catch (_: Exception) {
-        invoice.dueDate
+    val dateStr = formatDueDateDisplay(invoice.dueDate, appLocale())
+    val typeLabel = if (isIncome) {
+        stringResource(R.string.type_income)
+    } else {
+        stringResource(R.string.type_expense)
     }
-    val subtitle = "${invoice.category ?: if (isIncome) "Income" else "Expense"} • $dateStr"
+    val subtitle = "$typeLabel • $dateStr"
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),

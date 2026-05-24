@@ -40,8 +40,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.vesta.app.R
 import com.vesta.app.ui.theme.Design
 import com.vesta.app.ui.theme.TextPrimary
 import com.vesta.app.ui.theme.TextSecondary
@@ -75,6 +77,10 @@ fun FormScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val primary = MaterialTheme.colorScheme.primary
     val money = LocalCurrencyFormat.current
+    val validationErrorMsg = stringResource(R.string.form_validation_error)
+    val savedSuccessMsg = stringResource(
+        if (isEdit) R.string.invoice_updated_success else R.string.invoice_saved_success
+    )
     if (isEdit && !loadedForEdit) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator(color = primary)
@@ -101,12 +107,12 @@ fun FormScreen(
             IconButton(onClick = onBack) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.back),
                     tint = TextPrimary.copy(alpha = 0.8f)
                 )
             }
             Text(
-                if (isEdit) "Edit Invoice" else "New Invoice",
+                if (isEdit) stringResource(R.string.edit_invoice) else stringResource(R.string.new_invoice),
                 style = MaterialTheme.typography.titleLarge,
                 color = TextPrimary
             )
@@ -122,7 +128,7 @@ fun FormScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                "INVOICE AMOUNT",
+                stringResource(R.string.invoice_amount),
                 style = MaterialTheme.typography.labelSmall,
                 color = TextSecondary.copy(alpha = 0.7f)
             )
@@ -142,7 +148,7 @@ fun FormScreen(
                     value = s.amount,
                     onValueChange = onAmountChange,
                     modifier = Modifier.fillMaxWidth(0.5f),
-                    placeholder = { Text("0.00", style = MaterialTheme.typography.displayLarge, color = TextPrimary.copy(alpha = 0.2f)) },
+                    placeholder = { Text(stringResource(R.string.amount_placeholder), style = MaterialTheme.typography.displayLarge, color = TextPrimary.copy(alpha = 0.2f)) },
                     singleLine = true,
                     textStyle = MaterialTheme.typography.displayLarge.copy(color = TextPrimary),
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -167,32 +173,32 @@ fun FormScreen(
             verticalArrangement = Arrangement.spacedBy(32.dp)
         ) {
             UnderlineField(
-                label = "Client Name",
+                label = stringResource(R.string.client_name),
                 value = s.clientName,
                 onValueChange = onClientNameChange,
-                placeholder = "Who is this for?"
+                placeholder = stringResource(R.string.client_name_placeholder)
             )
             UnderlineField(
-                label = "Due Date",
+                label = stringResource(R.string.due_date),
                 value = s.dueDate,
                 onValueChange = onDueDateChange,
-                placeholder = "YYYY-MM-DD"
+                placeholder = stringResource(R.string.date_placeholder)
             )
             UnderlineField(
-                label = "Description",
+                label = stringResource(R.string.description),
                 value = s.description,
                 onValueChange = onDescriptionChange,
-                placeholder = "What's the project about?",
+                placeholder = stringResource(R.string.description_placeholder),
                 minLines = 2
             )
 
             Text(
-                "PRODUCTS (OPTIONAL)",
+                stringResource(R.string.products_optional),
                 style = MaterialTheme.typography.labelSmall,
                 color = TextSecondary.copy(alpha = 0.7f)
             )
             Text(
-                "If you add lines, the invoice total is the sum of quantity × unit price. Leave empty to enter a single amount above.",
+                stringResource(R.string.products_help),
                 style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary.copy(alpha = 0.85f)
             )
@@ -216,7 +222,7 @@ fun FormScreen(
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.size(8.dp))
-                Text("Add product line", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.add_product_line), style = MaterialTheme.typography.titleSmall)
             }
         }
 
@@ -231,10 +237,10 @@ fun FormScreen(
                 onClick = {
                     scope.launch {
                         if (onSaveRequest()) {
-                            onSaveSuccess(if (isEdit) "Invoice Updated Successfully" else "Invoice Saved Successfully")
+                            onSaveSuccess(savedSuccessMsg)
                         } else {
                             snackbarHostState.showSnackbar(
-                                message = "Check client name, due date (YYYY-MM-DD), and either a valid amount or complete product lines (name, quantity > 0, unit price).",
+                                message = validationErrorMsg,
                                 duration = SnackbarDuration.Short
                             )
                         }
@@ -253,7 +259,7 @@ fun FormScreen(
                 )
             ) {
                 Text(
-                    if (isEdit) "Update Invoice" else "Save Invoice",
+                    if (isEdit) stringResource(R.string.update_invoice) else stringResource(R.string.save_invoice),
                     style = MaterialTheme.typography.titleLarge
                 )
             }
@@ -298,41 +304,41 @@ private fun ProductLineEditor(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                "PRODUCT ${index + 1}",
+                stringResource(R.string.product_line_title, index + 1),
                 style = MaterialTheme.typography.labelSmall,
                 color = TextSecondary.copy(alpha = 0.7f)
             )
             IconButton(onClick = onRemove) {
                 Icon(
                     Icons.Default.Delete,
-                    contentDescription = "Remove line",
+                    contentDescription = stringResource(R.string.remove_line),
                     tint = TextPrimary.copy(alpha = 0.8f)
                 )
             }
         }
         UnderlineField(
-            label = "Product name",
+            label = stringResource(R.string.product_name),
             value = line.name,
             onValueChange = onNameChange,
-            placeholder = "e.g. Office supplies"
+            placeholder = stringResource(R.string.product_name_placeholder)
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             UnderlineField(
-                label = "Qty",
+                label = stringResource(R.string.qty),
                 value = line.quantity,
                 onValueChange = onQuantityChange,
-                placeholder = "1",
+                placeholder = stringResource(R.string.qty_placeholder),
                 keyboardType = KeyboardType.Decimal,
                 modifier = Modifier.weight(1f)
             )
             UnderlineField(
-                label = "Unit price",
+                label = stringResource(R.string.unit_price),
                 value = line.unitPrice,
                 onValueChange = onUnitPriceChange,
-                placeholder = "0.00",
+                placeholder = stringResource(R.string.amount_placeholder),
                 keyboardType = KeyboardType.Decimal,
                 modifier = Modifier.weight(1f)
             )

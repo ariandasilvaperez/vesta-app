@@ -43,9 +43,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.vesta.app.BuildConfig
+import com.vesta.app.R
+import com.vesta.app.data.model.AppLanguage
 import com.vesta.app.data.model.DisplayCurrency
 import com.vesta.app.data.util.CurrencyConverter
 import com.vesta.app.ui.components.UnderlineField
@@ -56,8 +59,10 @@ import com.vesta.app.ui.theme.Design
 import com.vesta.app.ui.theme.TextPrimary
 import com.vesta.app.ui.theme.TextSecondary
 import com.vesta.app.ui.theme.colorFromArgb
-import com.vesta.app.ui.viewmodel.SettingsUiState
 import com.vesta.app.ui.util.LocalCurrencyFormat
+import com.vesta.app.ui.viewmodel.SaveSettingsResult
+import com.vesta.app.ui.viewmodel.SettingsSavedOutcome
+import com.vesta.app.ui.viewmodel.SettingsUiState
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
@@ -67,12 +72,11 @@ fun SettingsScreen(
     onMonthlyGoalChange: (String) -> Unit,
     onBrandArgbChange: (Int) -> Unit,
     onDisplayCurrencyChange: (DisplayCurrency) -> Unit,
+    onAppLanguageChange: (AppLanguage) -> Unit,
     onRecentCountChange: (String) -> Unit,
     onBack: () -> Unit,
-    onSaveRequest: suspend () -> Boolean,
-    onReload: suspend () -> Unit,
-    onBrandArgbApplied: (Int) -> Unit,
-    onCurrencyApplied: (DisplayCurrency) -> Unit
+    onSaveRequest: suspend () -> SaveSettingsResult,
+    onSettingsSaved: suspend (SettingsSavedOutcome) -> Unit
 ) {
     val s by state.collectAsState()
     val money = LocalCurrencyFormat.current
@@ -80,6 +84,7 @@ fun SettingsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val primary = MaterialTheme.colorScheme.primary
     val onPrimary = MaterialTheme.colorScheme.onPrimary
+    val settingsValidationMsg = stringResource(R.string.settings_validation_error)
 
     if (!s.loaded) {
         Column(
@@ -111,12 +116,12 @@ fun SettingsScreen(
                 IconButton(onClick = onBack) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.back),
                         tint = TextPrimary.copy(alpha = 0.8f)
                     )
                 }
                 Text(
-                    "Settings",
+                    stringResource(R.string.settings),
                     style = MaterialTheme.typography.titleLarge,
                     color = TextPrimary
                 )
@@ -130,16 +135,34 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(32.dp)
             ) {
                 UnderlineField(
-                    label = "Monthly goal (${money.symbol})",
+                    label = stringResource(R.string.monthly_goal_label, money.symbol),
                     value = s.monthlyGoalText,
                     onValueChange = onMonthlyGoalChange,
-                    placeholder = "3000",
+                    placeholder = stringResource(R.string.monthly_goal_placeholder),
                     keyboardType = KeyboardType.Decimal
                 )
 
-                SectionLabel("Currency")
+                SectionLabel(stringResource(R.string.section_language))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    AppLanguage.entries.forEach { language ->
+                        FilterChip(
+                            selected = s.appLanguage == language,
+                            onClick = { onAppLanguageChange(language) },
+                            label = { Text(stringResource(language.labelResId)) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = primary.copy(alpha = 0.25f),
+                                selectedLabelColor = TextPrimary
+                            )
+                        )
+                    }
+                }
+
+                SectionLabel(stringResource(R.string.section_currency))
                 Text(
-                    "Amounts are stored in euro and converted when you choose US dollar (1 € ≈ ${CurrencyConverter.EUR_TO_USD} $).",
+                    stringResource(R.string.currency_help, CurrencyConverter.EUR_TO_USD.toString()),
                     style = MaterialTheme.typography.labelSmall,
                     color = TextSecondary.copy(alpha = 0.7f)
                 )
@@ -151,7 +174,9 @@ fun SettingsScreen(
                         FilterChip(
                             selected = s.displayCurrency == currency,
                             onClick = { onDisplayCurrencyChange(currency) },
-                            label = { Text("${currency.symbol} ${currency.label}") },
+                            label = {
+                                Text("${currency.symbol} ${stringResource(currency.labelResId)}")
+                            },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = primary.copy(alpha = 0.25f),
                                 selectedLabelColor = TextPrimary
@@ -160,9 +185,9 @@ fun SettingsScreen(
                     }
                 }
 
-                SectionLabel("Brand color")
+                SectionLabel(stringResource(R.string.section_brand_color))
                 Text(
-                    "Accent for buttons and highlights app-wide.",
+                    stringResource(R.string.brand_color_help),
                     style = MaterialTheme.typography.labelSmall,
                     color = TextSecondary.copy(alpha = 0.7f)
                 )
@@ -200,14 +225,14 @@ fun SettingsScreen(
                 }
 
                 UnderlineField(
-                    label = "Recent invoices count",
+                    label = stringResource(R.string.recent_invoices_count),
                     value = s.recentCountText,
                     onValueChange = onRecentCountChange,
-                    placeholder = "5",
+                    placeholder = stringResource(R.string.recent_count_placeholder),
                     keyboardType = KeyboardType.Number
                 )
 
-                SectionLabel("About")
+                SectionLabel(stringResource(R.string.section_about))
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(Design.CardRadius),
@@ -215,13 +240,13 @@ fun SettingsScreen(
                 ) {
                     Column(modifier = Modifier.padding(Design.CardContentPadding)) {
                         Text(
-                            "Vesta",
+                            stringResource(R.string.app_name),
                             style = MaterialTheme.typography.titleMedium,
                             color = TextPrimary
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            "Version ${BuildConfig.VERSION_NAME}",
+                            stringResource(R.string.version_format, BuildConfig.VERSION_NAME),
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextSecondary
                         )
@@ -240,19 +265,23 @@ fun SettingsScreen(
                         scope.launch {
                             val appliedArgb = s.brandArgb
                             val appliedCurrency = s.displayCurrency
-                            if (onSaveRequest()) {
-                                onBrandArgbApplied(appliedArgb)
-                                onCurrencyApplied(appliedCurrency)
-                                onReload()
-                                snackbarHostState.showSnackbar(
-                                    message = "Settings saved",
-                                    duration = SnackbarDuration.Short
-                                )
-                            } else {
-                                snackbarHostState.showSnackbar(
-                                    message = "Check monthly goal (> 0) and recent count (1–20).",
-                                    duration = SnackbarDuration.Short
-                                )
+                            when (val result = onSaveRequest()) {
+                                is SaveSettingsResult.Ok -> {
+                                    onSettingsSaved(
+                                        SettingsSavedOutcome(
+                                            brandArgb = appliedArgb,
+                                            displayCurrency = appliedCurrency,
+                                            appLanguage = s.appLanguage,
+                                            languageChanged = result.languageChanged
+                                        )
+                                    )
+                                }
+                                SaveSettingsResult.Invalid -> {
+                                    snackbarHostState.showSnackbar(
+                                        message = settingsValidationMsg,
+                                        duration = SnackbarDuration.Short
+                                    )
+                                }
                             }
                         }
                     },
@@ -268,7 +297,7 @@ fun SettingsScreen(
                         pressedElevation = 0.dp
                     )
                 ) {
-                    Text("Save settings", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.save_settings), style = MaterialTheme.typography.titleLarge)
                 }
             }
         }

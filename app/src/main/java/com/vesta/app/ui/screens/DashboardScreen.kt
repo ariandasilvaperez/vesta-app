@@ -30,7 +30,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.vesta.app.R
 import com.vesta.app.data.chart.ChartGranularity
 import com.vesta.app.ui.components.ExpensesBarChartSection
 import com.vesta.app.ui.components.InvoiceCard
@@ -41,6 +43,9 @@ import com.vesta.app.ui.theme.TextSecondary
 import com.vesta.app.ui.util.LocalCurrencyFormat
 import com.vesta.app.ui.viewmodel.DashboardState
 import kotlinx.coroutines.flow.StateFlow
+import com.vesta.app.ui.util.appLocale
+import java.text.SimpleDateFormat
+import java.util.Date
 
 @Composable
 fun DashboardScreen(
@@ -73,7 +78,7 @@ fun DashboardScreen(
         ) {
             item {
                 Text(
-                    "VESTA",
+                    stringResource(R.string.brand_title),
                     style = MaterialTheme.typography.labelMedium,
                     color = TextSecondary
                 )
@@ -84,7 +89,7 @@ fun DashboardScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "Dashboard",
+                        stringResource(R.string.dashboard),
                         style = MaterialTheme.typography.headlineMedium,
                         color = TextPrimary
                     )
@@ -98,7 +103,7 @@ fun DashboardScreen(
                     ) {
                         Icon(
                             Icons.Default.Settings,
-                            contentDescription = "Settings",
+                            contentDescription = stringResource(R.string.settings),
                             tint = TextSecondary,
                             modifier = Modifier.size(24.dp)
                         )
@@ -114,16 +119,31 @@ fun DashboardScreen(
                     verticalAlignment = Alignment.Bottom
                 ) {
                     Column {
-                        Text("Budget Overview", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
                         Text(
-                            "${money.formatCompact(kotlin.math.max(0.0, s.monthlyGoal - s.spentThisMonth))} left",
+                            stringResource(R.string.budget_overview),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextSecondary
+                        )
+                        Text(
+                            stringResource(
+                                R.string.budget_left,
+                                money.formatCompact(kotlin.math.max(0.0, s.monthlyGoal - s.spentThisMonth))
+                            ),
                             style = MaterialTheme.typography.headlineMedium,
                             color = TextPrimary
                         )
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("Monthly Goal", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
-                        Text(money.formatCompact(s.monthlyGoal), style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
+                        Text(
+                            stringResource(R.string.monthly_goal),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextSecondary
+                        )
+                        Text(
+                            money.formatCompact(s.monthlyGoal),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = TextPrimary
+                        )
                     }
                 }
                 Spacer(modifier = Modifier.height(16.dp))
@@ -151,9 +171,13 @@ fun DashboardScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("${money.formatCompact(s.spentThisMonth)} spent", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                     Text(
-                        java.text.SimpleDateFormat("MMMM yyyy", java.util.Locale.US).format(java.util.Date()),
+                        stringResource(R.string.budget_spent, money.formatCompact(s.spentThisMonth)),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextSecondary
+                    )
+                    Text(
+                        SimpleDateFormat("MMMM yyyy", appLocale()).format(Date()),
                         style = MaterialTheme.typography.labelSmall,
                         color = TextSecondary
                     )
@@ -180,9 +204,13 @@ fun DashboardScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Recent Invoices", style = MaterialTheme.typography.titleLarge, color = TextPrimary)
                     Text(
-                        "View All",
+                        stringResource(R.string.recent_invoices),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = TextPrimary
+                    )
+                    Text(
+                        stringResource(R.string.view_all),
                         style = MaterialTheme.typography.labelLarge,
                         color = primary,
                         modifier = Modifier.padding(8.dp).clickable(onClick = onViewAll)
@@ -199,7 +227,7 @@ fun DashboardScreen(
             if (s.recentInvoices.isEmpty()) {
                 item {
                     Text(
-                        "No invoices yet. Tap + to add one.",
+                        stringResource(R.string.no_invoices_yet_add),
                         color = TextSecondary,
                         modifier = Modifier.padding(vertical = 24.dp)
                     )
@@ -220,7 +248,11 @@ fun DashboardScreen(
             containerColor = primary,
             contentColor = MaterialTheme.colorScheme.onPrimary
         ) {
-            Icon(Icons.Default.Add, contentDescription = "Add", modifier = Modifier.size(28.dp))
+            Icon(
+                Icons.Default.Add,
+                contentDescription = stringResource(R.string.add),
+                modifier = Modifier.size(28.dp)
+            )
         }
     }
 }

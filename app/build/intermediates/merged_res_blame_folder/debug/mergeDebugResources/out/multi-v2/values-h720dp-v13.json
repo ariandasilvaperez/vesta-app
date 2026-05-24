@@ -1,0 +1,19 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.vesta.app-mergeDebugResources-58:/values-h720dp-v13/values-h720dp-v13.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\dasil\\OneDrive\\Escritorio\\Trabajo\\wetransfer_apps-bigtv_2026-03-10_0957\\OXOO-ANDROID\\gradle\\caches\\8.9\\transforms\\16202371d22f12179c5d5d5152cd39b8\\transformed\\appcompat-1.7.0\\res\\values-h720dp-v13\\values-h720dp-v13.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "66",
+                        "endOffsets": "117"
+                    }
+                }
+            ]
+        }
+    ]
+}

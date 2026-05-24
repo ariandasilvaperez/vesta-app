@@ -9,6 +9,7 @@ import com.vesta.app.data.dao.SettingsDao
 import com.vesta.app.data.entity.Invoice
 import com.vesta.app.data.entity.InvoiceProduct
 import com.vesta.app.data.entity.Settings
+import com.vesta.app.data.model.AppLanguage
 import com.vesta.app.data.model.DisplayCurrency
 import com.vesta.app.data.model.InvoiceProductInput
 import com.vesta.app.data.model.InvoiceWithProducts
@@ -29,6 +30,7 @@ class InvoiceRepository(
     companion object {
         private const val KEY_BRAND_COLOR = "brand_color"
         private const val KEY_DISPLAY_CURRENCY = "display_currency"
+        private const val KEY_APP_LANGUAGE = "app_language"
         val DEFAULT_BRAND_ARGB: Int = AndroidColor.parseColor("#FF0D59F2")
     }
 
@@ -149,6 +151,13 @@ class InvoiceRepository(
 
     suspend fun setDisplayCurrency(currency: DisplayCurrency) {
         settingsDao.insert(Settings(KEY_DISPLAY_CURRENCY, currency.name))
+    }
+
+    suspend fun getAppLanguage(): AppLanguage =
+        AppLanguage.fromStored(settingsDao.get(KEY_APP_LANGUAGE))
+
+    suspend fun setAppLanguage(language: AppLanguage) {
+        settingsDao.insert(Settings(KEY_APP_LANGUAGE, language.name))
     }
 
     fun getSpentThisMonth(): Flow<Double> = kotlinx.coroutines.flow.flow {

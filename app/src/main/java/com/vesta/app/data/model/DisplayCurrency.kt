@@ -1,8 +1,11 @@
 package com.vesta.app.data.model
 
-enum class DisplayCurrency(val label: String, val symbol: String) {
-    EUR("Euro", "€"),
-    USD("Dólar", "$");
+import androidx.annotation.StringRes
+import com.vesta.app.R
+
+enum class DisplayCurrency(@StringRes val labelResId: Int, val symbol: String) {
+    EUR(R.string.currency_euro, "€"),
+    USD(R.string.currency_dollar, "$");
 
     companion object {
         fun fromStored(raw: String?): DisplayCurrency =
