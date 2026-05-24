@@ -85,6 +85,7 @@ fun SettingsScreen(
     val primary = MaterialTheme.colorScheme.primary
     val onPrimary = MaterialTheme.colorScheme.onPrimary
     val settingsValidationMsg = stringResource(R.string.settings_validation_error)
+    val saveErrorMsg = stringResource(R.string.save_error)
 
     if (!s.loaded) {
         Column(
@@ -279,6 +280,12 @@ fun SettingsScreen(
                                 SaveSettingsResult.Invalid -> {
                                     snackbarHostState.showSnackbar(
                                         message = settingsValidationMsg,
+                                        duration = SnackbarDuration.Short
+                                    )
+                                }
+                                SaveSettingsResult.PersistenceFailed -> {
+                                    snackbarHostState.showSnackbar(
+                                        message = saveErrorMsg,
                                         duration = SnackbarDuration.Short
                                     )
                                 }

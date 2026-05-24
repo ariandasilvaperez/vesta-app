@@ -7,8 +7,8 @@ import com.vesta.app.data.entity.InvoiceProduct
 import java.time.YearMonth
 
 /**
- * Rellena facturas de demostración solo cuando la BD no tiene ninguna.
- * Pensado para probar listas, búsqueda y gráfico de gastos sin crear datos a mano.
+ * Seeds demo invoices only when the database is empty.
+ * Used to exercise lists, search, and the expense chart without manual data entry.
  */
 object SampleDataSeeder {
 
@@ -25,8 +25,6 @@ object SampleDataSeeder {
             amount: Double,
             client: String,
             description: String?,
-            type: String = "expense",
-            category: String? = "General",
             products: List<Triple<String, Double, Double>> = emptyList()
         ) {
             val d = day.coerceIn(1, lastDay)
@@ -37,45 +35,36 @@ object SampleDataSeeder {
                 amount = amount,
                 clientName = client,
                 dueDate = due.toString(),
-                category = category,
                 description = description,
-                type = type,
                 createdAt = System.currentTimeMillis() - seq * 3_600_000L
             )
             rows.add(inv to products)
         }
 
-        add(1, 120.0, "Supermercado Central", "Compra semanal", products = listOf(
-            Triple("Despensa", 1.0, 72.0),
-            Triple("Frescos", 1.0, 28.0),
-            Triple("Bebidas", 4.0, 5.0)
+        add(1, 120.0, "Central Supermarket", "Weekly groceries", products = listOf(
+            Triple("Pantry", 1.0, 72.0),
+            Triple("Fresh produce", 1.0, 28.0),
+            Triple("Beverages", 4.0, 5.0)
         ))
-        add(2, 34.0, "Gasolinera BP", "Repostaje", products = listOf(Triple("Gasolina 95", 1.0, 34.0)))
-        add(2, 18.50, "Café Mirlo", "Café y snack", products = listOf(Triple("Café + croissant", 1.0, 18.50)))
-        add(5, 89.90, "Electricidad", "Factura mes", category = "Servicios")
-        add(7, 45.0, "Farmacia", "Vitaminas", category = "Salud", products = listOf(
-            Triple("Vitamina C", 1.0, 12.0),
-            Triple("Protector solar", 1.0, 33.0)
+        add(2, 34.0, "BP Gas Station", "Fuel refill", products = listOf(Triple("Premium 95", 1.0, 34.0)))
+        add(2, 18.50, "Mirlo Cafe", "Coffee and snack", products = listOf(Triple("Coffee + croissant", 1.0, 18.50)))
+        add(5, 89.90, "Electricity", "Monthly bill")
+        add(7, 45.0, "Pharmacy", "Vitamins", products = listOf(
+            Triple("Vitamin C", 1.0, 12.0),
+            Triple("Sunscreen", 1.0, 33.0)
         ))
-        add(10, 120.0, "Restaurante Luna", "Cena equipo")
-        add(10, 22.0, "Parking", "Parking centro")
-        add(12, 250.0, "Internet + móvil", "Cuota mensual", category = "Servicios")
-        add(15, 67.40, "Amazon", "Accesorios oficina")
+        add(10, 120.0, "Luna Restaurant", "Team dinner")
+        add(10, 22.0, "Parking", "Downtown parking")
+        add(12, 250.0, "Internet + mobile", "Monthly fee")
+        add(15, 67.40, "Amazon", "Office accessories")
         add(15, 15.99, "Netflix", "Streaming")
-        add(18, 190.0, "Seguro coche", "Póliza", category = "Servicios")
-        add(20, 55.0, "Gimnasio", "Mensualidad")
-        add(22, 40.0, "Librería", "Libros")
-        add(24, 130.0, "Suministros taller", "Material")
-        add(25, 28.75, "Uber", "Viajes reuniones")
+        add(18, 190.0, "Car insurance", "Policy premium")
+        add(20, 55.0, "Gym", "Membership")
+        add(22, 40.0, "Bookstore", "Books")
+        add(24, 130.0, "Workshop supplies", "Materials")
+        add(25, 28.75, "Uber", "Meeting trips")
         if (lastDay >= 28) {
-            add(28, 95.0, "Hotel Express", "Noche trabajo")
-        }
-
-        if (lastDay >= 5) {
-            add(5, 800.0, "Cliente ABC S.L.", "Anticipo proyecto", type = "income", category = "Ventas")
-        }
-        if (lastDay >= 20) {
-            add(20, 450.0, "Freelance ACME", "Revisión informe", type = "income", category = "Ventas")
+            add(28, 95.0, "Express Hotel", "Work night stay")
         }
 
         val prev = ym.minusMonths(1)
@@ -85,11 +74,9 @@ object SampleDataSeeder {
             Invoice(
                 id = 0,
                 amount = 200.0,
-                clientName = "Alquiler mes anterior",
+                clientName = "Previous month rent",
                 dueDate = prev.atDay(prevDay).toString(),
-                category = "Vivienda",
-                description = "Para probar cambio de mes en el gráfico",
-                type = "expense",
+                description = "Sample entry to test month navigation in the chart",
                 createdAt = System.currentTimeMillis() - 80L * 3_600_000L
             ) to emptyList()
         )

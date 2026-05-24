@@ -26,9 +26,9 @@ interface InvoiceDao {
         SELECT DISTINCT i.*
         FROM invoices AS i
         LEFT JOIN invoice_products AS p ON p.invoiceId = i.id
-        WHERE i.clientName LIKE '%' || :query || '%'
-           OR IFNULL(i.description, '') LIKE '%' || :query || '%'
-           OR p.name LIKE '%' || :query || '%'
+        WHERE i.clientName LIKE '%' || :query || '%' ESCAPE '\'
+           OR IFNULL(i.description, '') LIKE '%' || :query || '%' ESCAPE '\'
+           OR p.name LIKE '%' || :query || '%' ESCAPE '\'
         ORDER BY i.createdAt DESC
         """
     )
@@ -46,11 +46,10 @@ interface InvoiceDao {
     @Query("DELETE FROM invoices WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Query("SELECT COALESCE(SUM(amount), 0.0) FROM invoices WHERE type = 'expense' AND dueDate >= :startOfMonth")
+    @Query("SELECT COALESCE(SUM(amount), 0.0) FROM invoices WHERE dueDate >= :startOfMonth")
     suspend fun getSpentSince(startOfMonth: String): Double
 
-    /** Sum of all expense amounts in the database (all gastos). */
-    @Query("SELECT COALESCE(SUM(amount), 0.0) FROM invoices WHERE type = 'expense'")
+    @Query("SELECT COALESCE(SUM(amount), 0.0) FROM invoices")
     suspend fun getTotalExpenses(): Double
 
     /**
@@ -61,8 +60,7 @@ interface InvoiceDao {
         """
         SELECT CAST(strftime('%d', dueDate) AS INTEGER) AS dayOfMonth, SUM(amount) AS total
         FROM invoices
-        WHERE type = 'expense'
-        AND dueDate >= :startInclusive
+        WHERE dueDate >= :startInclusive
         AND dueDate <= :endInclusive
         AND length(dueDate) = 10
         AND dueDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'

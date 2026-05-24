@@ -10,6 +10,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+sealed class DetailLoadState {
+    data object Loading : DetailLoadState()
+    data class Loaded(val detail: InvoiceWithProducts) : DetailLoadState()
+    data object NotFound : DetailLoadState()
+}
+
+sealed class DeleteInvoiceResult {
+    data object Ok : DeleteInvoiceResult()
+    data object Failed : DeleteInvoiceResult()
+}
+
 class DetailViewModel(
     private val repository: InvoiceRepository,
     invoiceId: Long
@@ -17,8 +28,8 @@ class DetailViewModel(
 
     private val id: Long = invoiceId
 
-    private val _detail = MutableStateFlow<InvoiceWithProducts?>(null)
-    val detail: StateFlow<InvoiceWithProducts?> = _detail.asStateFlow()
+    private val _loadState = MutableStateFlow<DetailLoadState>(DetailLoadState.Loading)
+    val loadState: StateFlow<DetailLoadState> = _loadState.asStateFlow()
 
     init {
         load()
@@ -26,14 +37,24 @@ class DetailViewModel(
 
     fun load() {
         viewModelScope.launch {
-            _detail.value = repository.getInvoiceWithProducts(id)
+            _loadState.value = DetailLoadState.Loading
+            val wp = repository.getInvoiceWithProducts(id)
+            _loadState.value = if (wp != null) {
+                DetailLoadState.Loaded(wp)
+            } else {
+                DetailLoadState.NotFound
+            }
         }
     }
 
-    fun delete(onDone: () -> Unit) {
+    fun delete(onResult: (DeleteInvoiceResult) -> Unit) {
         viewModelScope.launch {
-            repository.deleteInvoice(id)
-            onDone()
+            try {
+                repository.deleteInvoice(id)
+                onResult(DeleteInvoiceResult.Ok)
+            } catch (_: Exception) {
+                onResult(DeleteInvoiceResult.Failed)
+            }
         }
     }
 }

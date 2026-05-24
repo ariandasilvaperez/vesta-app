@@ -7,6 +7,6 @@ object Design {
     val ScreenPadding = 24.dp
     val CardContentPadding = 20.dp
     val ChartHeight = 200.dp
-    /** Espacio entre el label "INVOICE AMOUNT" y el número (igual en Form y en Detail). */
+    /** Space between the "INVOICE AMOUNT" label and the amount (shared by Form and Detail). */
     val AmountLabelToNumberPadding = 24.dp
 }

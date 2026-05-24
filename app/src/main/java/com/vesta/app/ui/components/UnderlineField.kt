@@ -31,6 +31,7 @@ fun UnderlineField(
     placeholder: String,
     minLines: Int = 1,
     keyboardType: KeyboardType = KeyboardType.Text,
+    maxLength: Int? = null,
     modifier: Modifier = Modifier
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -44,7 +45,10 @@ fun UnderlineField(
         )
         OutlinedTextField(
             value = value,
-            onValueChange = onValueChange,
+            onValueChange = { newValue ->
+                val limited = if (maxLength != null) newValue.take(maxLength) else newValue
+                onValueChange(limited)
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .onFocusChanged { focused = it.isFocused },

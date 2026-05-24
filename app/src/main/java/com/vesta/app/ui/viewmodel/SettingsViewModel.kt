@@ -7,6 +7,9 @@ import com.vesta.app.data.model.AppLanguage
 import com.vesta.app.data.model.DisplayCurrency
 import com.vesta.app.data.repository.InvoiceRepository
 import com.vesta.app.data.util.CurrencyConverter
+import com.vesta.app.data.util.NumericInputFilter
+import com.vesta.app.data.validation.SettingsValidator
+import com.vesta.app.data.validation.ValidationResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,6 +27,7 @@ data class SettingsUiState(
 
 sealed class SaveSettingsResult {
     data object Invalid : SaveSettingsResult()
+    data object PersistenceFailed : SaveSettingsResult()
     data class Ok(val languageChanged: Boolean) : SaveSettingsResult()
 }
 
@@ -66,7 +70,7 @@ class SettingsViewModel(
     }
 
     fun setMonthlyGoalText(v: String) {
-        _state.update { it.copy(monthlyGoalText = v) }
+        _state.update { it.copy(monthlyGoalText = NumericInputFilter.filterDecimal(v)) }
     }
 
     fun setBrandArgb(v: Int) {
@@ -74,7 +78,7 @@ class SettingsViewModel(
     }
 
     fun setRecentCountText(v: String) {
-        _state.update { it.copy(recentCountText = v) }
+        _state.update { it.copy(recentCountText = NumericInputFilter.filterInteger(v, maxLength = 2)) }
     }
 
     fun setAppLanguage(v: AppLanguage) {
@@ -102,21 +106,27 @@ class SettingsViewModel(
 
     suspend fun save(): SaveSettingsResult {
         val s = _state.value
-        val amountStr = s.monthlyGoalText.replace(",", ".").replace(" ", "").trim()
-        val goalDisplay = amountStr.toDoubleOrNull()?.takeIf { it > 0 } ?: return SaveSettingsResult.Invalid
-        val goalEur = CurrencyConverter.toCanonical(goalDisplay, s.displayCurrency)
-        val recent = s.recentCountText.trim().toIntOrNull()?.coerceIn(1, 20) ?: return SaveSettingsResult.Invalid
+        val goalDisplay = SettingsValidator.parseMonthlyGoalText(s.monthlyGoalText)
+        val recent = SettingsValidator.parseRecentCountText(s.recentCountText)
+        val validation = SettingsValidator.validate(
+            SettingsValidator.SettingsInput(
+                monthlyGoalDisplay = goalDisplay ?: 0.0,
+                recentCount = recent ?: 0
+            )
+        )
+        if (validation is ValidationResult.Invalid) return SaveSettingsResult.Invalid
+        val goalEur = CurrencyConverter.toCanonical(goalDisplay!!, s.displayCurrency)
         return try {
             repository.setMonthlyGoal(goalEur)
             repository.setBrandArgb(s.brandArgb)
-            repository.setRecentInvoicesCount(recent)
+            repository.setRecentInvoicesCount(recent!!)
             repository.setDisplayCurrency(s.displayCurrency)
             val languageChanged = s.appLanguage != languageAtLoad
             repository.setAppLanguage(s.appLanguage)
             if (languageChanged) languageAtLoad = s.appLanguage
             SaveSettingsResult.Ok(languageChanged = languageChanged)
         } catch (_: Exception) {
-            SaveSettingsResult.Invalid
+            SaveSettingsResult.PersistenceFailed
         }
     }
 }

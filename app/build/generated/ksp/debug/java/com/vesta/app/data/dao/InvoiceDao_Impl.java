@@ -49,7 +49,7 @@ public final class InvoiceDao_Impl implements InvoiceDao {
       @Override
       @NonNull
       protected String createQuery() {
-        return "INSERT OR REPLACE INTO `invoices` (`id`,`amount`,`clientName`,`dueDate`,`category`,`description`,`type`,`createdAt`) VALUES (nullif(?, 0),?,?,?,?,?,?,?)";
+        return "INSERT OR REPLACE INTO `invoices` (`id`,`amount`,`clientName`,`dueDate`,`description`,`createdAt`) VALUES (nullif(?, 0),?,?,?,?,?)";
       }
 
       @Override
@@ -59,25 +59,19 @@ public final class InvoiceDao_Impl implements InvoiceDao {
         statement.bindDouble(2, entity.getAmount());
         statement.bindString(3, entity.getClientName());
         statement.bindString(4, entity.getDueDate());
-        if (entity.getCategory() == null) {
+        if (entity.getDescription() == null) {
           statement.bindNull(5);
         } else {
-          statement.bindString(5, entity.getCategory());
+          statement.bindString(5, entity.getDescription());
         }
-        if (entity.getDescription() == null) {
-          statement.bindNull(6);
-        } else {
-          statement.bindString(6, entity.getDescription());
-        }
-        statement.bindString(7, entity.getType());
-        statement.bindLong(8, entity.getCreatedAt());
+        statement.bindLong(6, entity.getCreatedAt());
       }
     };
     this.__updateAdapterOfInvoice = new EntityDeletionOrUpdateAdapter<Invoice>(__db) {
       @Override
       @NonNull
       protected String createQuery() {
-        return "UPDATE OR ABORT `invoices` SET `id` = ?,`amount` = ?,`clientName` = ?,`dueDate` = ?,`category` = ?,`description` = ?,`type` = ?,`createdAt` = ? WHERE `id` = ?";
+        return "UPDATE OR ABORT `invoices` SET `id` = ?,`amount` = ?,`clientName` = ?,`dueDate` = ?,`description` = ?,`createdAt` = ? WHERE `id` = ?";
       }
 
       @Override
@@ -87,19 +81,13 @@ public final class InvoiceDao_Impl implements InvoiceDao {
         statement.bindDouble(2, entity.getAmount());
         statement.bindString(3, entity.getClientName());
         statement.bindString(4, entity.getDueDate());
-        if (entity.getCategory() == null) {
+        if (entity.getDescription() == null) {
           statement.bindNull(5);
         } else {
-          statement.bindString(5, entity.getCategory());
+          statement.bindString(5, entity.getDescription());
         }
-        if (entity.getDescription() == null) {
-          statement.bindNull(6);
-        } else {
-          statement.bindString(6, entity.getDescription());
-        }
-        statement.bindString(7, entity.getType());
-        statement.bindLong(8, entity.getCreatedAt());
-        statement.bindLong(9, entity.getId());
+        statement.bindLong(6, entity.getCreatedAt());
+        statement.bindLong(7, entity.getId());
       }
     };
     this.__preparedStmtOfDeleteById = new SharedSQLiteStatement(__db) {
@@ -187,9 +175,7 @@ public final class InvoiceDao_Impl implements InvoiceDao {
           final int _cursorIndexOfAmount = CursorUtil.getColumnIndexOrThrow(_cursor, "amount");
           final int _cursorIndexOfClientName = CursorUtil.getColumnIndexOrThrow(_cursor, "clientName");
           final int _cursorIndexOfDueDate = CursorUtil.getColumnIndexOrThrow(_cursor, "dueDate");
-          final int _cursorIndexOfCategory = CursorUtil.getColumnIndexOrThrow(_cursor, "category");
           final int _cursorIndexOfDescription = CursorUtil.getColumnIndexOrThrow(_cursor, "description");
-          final int _cursorIndexOfType = CursorUtil.getColumnIndexOrThrow(_cursor, "type");
           final int _cursorIndexOfCreatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "createdAt");
           final List<Invoice> _result = new ArrayList<Invoice>(_cursor.getCount());
           while (_cursor.moveToNext()) {
@@ -202,23 +188,15 @@ public final class InvoiceDao_Impl implements InvoiceDao {
             _tmpClientName = _cursor.getString(_cursorIndexOfClientName);
             final String _tmpDueDate;
             _tmpDueDate = _cursor.getString(_cursorIndexOfDueDate);
-            final String _tmpCategory;
-            if (_cursor.isNull(_cursorIndexOfCategory)) {
-              _tmpCategory = null;
-            } else {
-              _tmpCategory = _cursor.getString(_cursorIndexOfCategory);
-            }
             final String _tmpDescription;
             if (_cursor.isNull(_cursorIndexOfDescription)) {
               _tmpDescription = null;
             } else {
               _tmpDescription = _cursor.getString(_cursorIndexOfDescription);
             }
-            final String _tmpType;
-            _tmpType = _cursor.getString(_cursorIndexOfType);
             final long _tmpCreatedAt;
             _tmpCreatedAt = _cursor.getLong(_cursorIndexOfCreatedAt);
-            _item = new Invoice(_tmpId,_tmpAmount,_tmpClientName,_tmpDueDate,_tmpCategory,_tmpDescription,_tmpType,_tmpCreatedAt);
+            _item = new Invoice(_tmpId,_tmpAmount,_tmpClientName,_tmpDueDate,_tmpDescription,_tmpCreatedAt);
             _result.add(_item);
           }
           return _result;
@@ -251,9 +229,7 @@ public final class InvoiceDao_Impl implements InvoiceDao {
           final int _cursorIndexOfAmount = CursorUtil.getColumnIndexOrThrow(_cursor, "amount");
           final int _cursorIndexOfClientName = CursorUtil.getColumnIndexOrThrow(_cursor, "clientName");
           final int _cursorIndexOfDueDate = CursorUtil.getColumnIndexOrThrow(_cursor, "dueDate");
-          final int _cursorIndexOfCategory = CursorUtil.getColumnIndexOrThrow(_cursor, "category");
           final int _cursorIndexOfDescription = CursorUtil.getColumnIndexOrThrow(_cursor, "description");
-          final int _cursorIndexOfType = CursorUtil.getColumnIndexOrThrow(_cursor, "type");
           final int _cursorIndexOfCreatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "createdAt");
           final List<Invoice> _result = new ArrayList<Invoice>(_cursor.getCount());
           while (_cursor.moveToNext()) {
@@ -266,23 +242,15 @@ public final class InvoiceDao_Impl implements InvoiceDao {
             _tmpClientName = _cursor.getString(_cursorIndexOfClientName);
             final String _tmpDueDate;
             _tmpDueDate = _cursor.getString(_cursorIndexOfDueDate);
-            final String _tmpCategory;
-            if (_cursor.isNull(_cursorIndexOfCategory)) {
-              _tmpCategory = null;
-            } else {
-              _tmpCategory = _cursor.getString(_cursorIndexOfCategory);
-            }
             final String _tmpDescription;
             if (_cursor.isNull(_cursorIndexOfDescription)) {
               _tmpDescription = null;
             } else {
               _tmpDescription = _cursor.getString(_cursorIndexOfDescription);
             }
-            final String _tmpType;
-            _tmpType = _cursor.getString(_cursorIndexOfType);
             final long _tmpCreatedAt;
             _tmpCreatedAt = _cursor.getLong(_cursorIndexOfCreatedAt);
-            _item = new Invoice(_tmpId,_tmpAmount,_tmpClientName,_tmpDueDate,_tmpCategory,_tmpDescription,_tmpType,_tmpCreatedAt);
+            _item = new Invoice(_tmpId,_tmpAmount,_tmpClientName,_tmpDueDate,_tmpDescription,_tmpCreatedAt);
             _result.add(_item);
           }
           return _result;
@@ -311,9 +279,7 @@ public final class InvoiceDao_Impl implements InvoiceDao {
           final int _cursorIndexOfAmount = CursorUtil.getColumnIndexOrThrow(_cursor, "amount");
           final int _cursorIndexOfClientName = CursorUtil.getColumnIndexOrThrow(_cursor, "clientName");
           final int _cursorIndexOfDueDate = CursorUtil.getColumnIndexOrThrow(_cursor, "dueDate");
-          final int _cursorIndexOfCategory = CursorUtil.getColumnIndexOrThrow(_cursor, "category");
           final int _cursorIndexOfDescription = CursorUtil.getColumnIndexOrThrow(_cursor, "description");
-          final int _cursorIndexOfType = CursorUtil.getColumnIndexOrThrow(_cursor, "type");
           final int _cursorIndexOfCreatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "createdAt");
           final Invoice _result;
           if (_cursor.moveToFirst()) {
@@ -325,23 +291,15 @@ public final class InvoiceDao_Impl implements InvoiceDao {
             _tmpClientName = _cursor.getString(_cursorIndexOfClientName);
             final String _tmpDueDate;
             _tmpDueDate = _cursor.getString(_cursorIndexOfDueDate);
-            final String _tmpCategory;
-            if (_cursor.isNull(_cursorIndexOfCategory)) {
-              _tmpCategory = null;
-            } else {
-              _tmpCategory = _cursor.getString(_cursorIndexOfCategory);
-            }
             final String _tmpDescription;
             if (_cursor.isNull(_cursorIndexOfDescription)) {
               _tmpDescription = null;
             } else {
               _tmpDescription = _cursor.getString(_cursorIndexOfDescription);
             }
-            final String _tmpType;
-            _tmpType = _cursor.getString(_cursorIndexOfType);
             final long _tmpCreatedAt;
             _tmpCreatedAt = _cursor.getLong(_cursorIndexOfCreatedAt);
-            _result = new Invoice(_tmpId,_tmpAmount,_tmpClientName,_tmpDueDate,_tmpCategory,_tmpDescription,_tmpType,_tmpCreatedAt);
+            _result = new Invoice(_tmpId,_tmpAmount,_tmpClientName,_tmpDueDate,_tmpDescription,_tmpCreatedAt);
           } else {
             _result = null;
           }
@@ -360,9 +318,9 @@ public final class InvoiceDao_Impl implements InvoiceDao {
             + "        SELECT DISTINCT i.*\n"
             + "        FROM invoices AS i\n"
             + "        LEFT JOIN invoice_products AS p ON p.invoiceId = i.id\n"
-            + "        WHERE i.clientName LIKE '%' || ? || '%'\n"
-            + "           OR IFNULL(i.description, '') LIKE '%' || ? || '%'\n"
-            + "           OR p.name LIKE '%' || ? || '%'\n"
+            + "        WHERE i.clientName LIKE '%' || ? || '%' ESCAPE '\\'\n"
+            + "           OR IFNULL(i.description, '') LIKE '%' || ? || '%' ESCAPE '\\'\n"
+            + "           OR p.name LIKE '%' || ? || '%' ESCAPE '\\'\n"
             + "        ORDER BY i.createdAt DESC\n"
             + "        ";
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 3);
@@ -383,9 +341,7 @@ public final class InvoiceDao_Impl implements InvoiceDao {
           final int _cursorIndexOfAmount = CursorUtil.getColumnIndexOrThrow(_cursor, "amount");
           final int _cursorIndexOfClientName = CursorUtil.getColumnIndexOrThrow(_cursor, "clientName");
           final int _cursorIndexOfDueDate = CursorUtil.getColumnIndexOrThrow(_cursor, "dueDate");
-          final int _cursorIndexOfCategory = CursorUtil.getColumnIndexOrThrow(_cursor, "category");
           final int _cursorIndexOfDescription = CursorUtil.getColumnIndexOrThrow(_cursor, "description");
-          final int _cursorIndexOfType = CursorUtil.getColumnIndexOrThrow(_cursor, "type");
           final int _cursorIndexOfCreatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "createdAt");
           final List<Invoice> _result = new ArrayList<Invoice>(_cursor.getCount());
           while (_cursor.moveToNext()) {
@@ -398,23 +354,15 @@ public final class InvoiceDao_Impl implements InvoiceDao {
             _tmpClientName = _cursor.getString(_cursorIndexOfClientName);
             final String _tmpDueDate;
             _tmpDueDate = _cursor.getString(_cursorIndexOfDueDate);
-            final String _tmpCategory;
-            if (_cursor.isNull(_cursorIndexOfCategory)) {
-              _tmpCategory = null;
-            } else {
-              _tmpCategory = _cursor.getString(_cursorIndexOfCategory);
-            }
             final String _tmpDescription;
             if (_cursor.isNull(_cursorIndexOfDescription)) {
               _tmpDescription = null;
             } else {
               _tmpDescription = _cursor.getString(_cursorIndexOfDescription);
             }
-            final String _tmpType;
-            _tmpType = _cursor.getString(_cursorIndexOfType);
             final long _tmpCreatedAt;
             _tmpCreatedAt = _cursor.getLong(_cursorIndexOfCreatedAt);
-            _item = new Invoice(_tmpId,_tmpAmount,_tmpClientName,_tmpDueDate,_tmpCategory,_tmpDescription,_tmpType,_tmpCreatedAt);
+            _item = new Invoice(_tmpId,_tmpAmount,_tmpClientName,_tmpDueDate,_tmpDescription,_tmpCreatedAt);
             _result.add(_item);
           }
           return _result;
@@ -445,9 +393,7 @@ public final class InvoiceDao_Impl implements InvoiceDao {
           final int _cursorIndexOfAmount = CursorUtil.getColumnIndexOrThrow(_cursor, "amount");
           final int _cursorIndexOfClientName = CursorUtil.getColumnIndexOrThrow(_cursor, "clientName");
           final int _cursorIndexOfDueDate = CursorUtil.getColumnIndexOrThrow(_cursor, "dueDate");
-          final int _cursorIndexOfCategory = CursorUtil.getColumnIndexOrThrow(_cursor, "category");
           final int _cursorIndexOfDescription = CursorUtil.getColumnIndexOrThrow(_cursor, "description");
-          final int _cursorIndexOfType = CursorUtil.getColumnIndexOrThrow(_cursor, "type");
           final int _cursorIndexOfCreatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "createdAt");
           final List<Invoice> _result = new ArrayList<Invoice>(_cursor.getCount());
           while (_cursor.moveToNext()) {
@@ -460,23 +406,15 @@ public final class InvoiceDao_Impl implements InvoiceDao {
             _tmpClientName = _cursor.getString(_cursorIndexOfClientName);
             final String _tmpDueDate;
             _tmpDueDate = _cursor.getString(_cursorIndexOfDueDate);
-            final String _tmpCategory;
-            if (_cursor.isNull(_cursorIndexOfCategory)) {
-              _tmpCategory = null;
-            } else {
-              _tmpCategory = _cursor.getString(_cursorIndexOfCategory);
-            }
             final String _tmpDescription;
             if (_cursor.isNull(_cursorIndexOfDescription)) {
               _tmpDescription = null;
             } else {
               _tmpDescription = _cursor.getString(_cursorIndexOfDescription);
             }
-            final String _tmpType;
-            _tmpType = _cursor.getString(_cursorIndexOfType);
             final long _tmpCreatedAt;
             _tmpCreatedAt = _cursor.getLong(_cursorIndexOfCreatedAt);
-            _item = new Invoice(_tmpId,_tmpAmount,_tmpClientName,_tmpDueDate,_tmpCategory,_tmpDescription,_tmpType,_tmpCreatedAt);
+            _item = new Invoice(_tmpId,_tmpAmount,_tmpClientName,_tmpDueDate,_tmpDescription,_tmpCreatedAt);
             _result.add(_item);
           }
           return _result;
@@ -491,7 +429,7 @@ public final class InvoiceDao_Impl implements InvoiceDao {
   @Override
   public Object getSpentSince(final String startOfMonth,
       final Continuation<? super Double> $completion) {
-    final String _sql = "SELECT COALESCE(SUM(amount), 0.0) FROM invoices WHERE type = 'expense' AND dueDate >= ?";
+    final String _sql = "SELECT COALESCE(SUM(amount), 0.0) FROM invoices WHERE dueDate >= ?";
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 1);
     int _argIndex = 1;
     _statement.bindString(_argIndex, startOfMonth);
@@ -521,7 +459,7 @@ public final class InvoiceDao_Impl implements InvoiceDao {
 
   @Override
   public Object getTotalExpenses(final Continuation<? super Double> $completion) {
-    final String _sql = "SELECT COALESCE(SUM(amount), 0.0) FROM invoices WHERE type = 'expense'";
+    final String _sql = "SELECT COALESCE(SUM(amount), 0.0) FROM invoices";
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
     final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
     return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<Double>() {
@@ -553,8 +491,7 @@ public final class InvoiceDao_Impl implements InvoiceDao {
     final String _sql = "\n"
             + "        SELECT CAST(strftime('%d', dueDate) AS INTEGER) AS dayOfMonth, SUM(amount) AS total\n"
             + "        FROM invoices\n"
-            + "        WHERE type = 'expense'\n"
-            + "        AND dueDate >= ?\n"
+            + "        WHERE dueDate >= ?\n"
             + "        AND dueDate <= ?\n"
             + "        AND length(dueDate) = 10\n"
             + "        AND dueDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'\n"

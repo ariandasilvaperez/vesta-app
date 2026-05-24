@@ -20,9 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.vesta.app.R
 import com.vesta.app.data.entity.Invoice
 import com.vesta.app.ui.theme.Card as CardColor
 import com.vesta.app.ui.theme.Design
@@ -34,17 +32,10 @@ import com.vesta.app.ui.util.LocalCurrencyFormat
 
 @Composable
 fun InvoiceCard(invoice: Invoice, onClick: () -> Unit) {
-    val isIncome = invoice.type == "income"
     val primary = MaterialTheme.colorScheme.primary
     val money = LocalCurrencyFormat.current
-    val amountStr = money.formatSigned(invoice.amount, isIncome)
+    val amountStr = money.format(invoice.amount)
     val dateStr = formatDueDateDisplay(invoice.dueDate, appLocale())
-    val typeLabel = if (isIncome) {
-        stringResource(R.string.type_income)
-    } else {
-        stringResource(R.string.type_expense)
-    }
-    val subtitle = "$typeLabel • $dateStr"
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
@@ -76,7 +67,7 @@ fun InvoiceCard(invoice: Invoice, onClick: () -> Unit) {
                         color = TextPrimary
                     )
                     Text(
-                        subtitle,
+                        dateStr,
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -85,7 +76,7 @@ fun InvoiceCard(invoice: Invoice, onClick: () -> Unit) {
             Text(
                 amountStr,
                 style = MaterialTheme.typography.titleMedium,
-                color = if (isIncome) primary else TextPrimary
+                color = TextPrimary
             )
         }
     }

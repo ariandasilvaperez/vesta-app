@@ -13,6 +13,10 @@ import com.vesta.app.data.model.AppLanguage
 import com.vesta.app.data.model.DisplayCurrency
 import com.vesta.app.data.model.InvoiceProductInput
 import com.vesta.app.data.model.InvoiceWithProducts
+import com.vesta.app.data.validation.InvoiceValidator
+import com.vesta.app.data.validation.SearchSanitizer
+import com.vesta.app.data.validation.SettingsValidator
+import com.vesta.app.data.validation.ValidationResult
 import android.graphics.Color as AndroidColor
 import kotlinx.coroutines.flow.Flow
 import java.time.YearMonth
@@ -43,8 +47,10 @@ class InvoiceRepository(
 
     suspend fun getRecentList(limit: Int): List<Invoice> = invoiceDao.getRecent(limit)
 
-    fun searchInvoices(query: String): Flow<List<Invoice>> =
-        if (query.isBlank()) invoiceDao.getAllFlow() else invoiceDao.search(query)
+    fun searchInvoices(query: String): Flow<List<Invoice>> {
+        val sanitized = SearchSanitizer.sanitize(query)
+        return if (sanitized.isBlank()) invoiceDao.getAllFlow() else invoiceDao.search(sanitized)
+    }
 
     suspend fun getInvoiceById(id: Long): Invoice? = invoiceDao.getById(id)
 
@@ -60,6 +66,7 @@ class InvoiceRepository(
         invoice: Invoice,
         products: List<InvoiceProductInput>
     ): Long {
+        requireValidInvoice(invoice, products)
         val id = invoiceDao.insert(invoice)
         if (products.isNotEmpty()) {
             invoiceProductDao.insertAll(
@@ -84,6 +91,7 @@ class InvoiceRepository(
         invoice: Invoice,
         products: List<InvoiceProductInput>
     ) {
+        requireValidInvoice(invoice, products)
         invoiceDao.update(invoice)
         val rows = products.mapIndexed { index, p ->
             InvoiceProduct(
@@ -98,13 +106,19 @@ class InvoiceRepository(
         invoiceProductDao.replaceForInvoice(invoice.id, rows)
     }
 
-    suspend fun deleteInvoice(id: Long) = invoiceDao.deleteById(id)
+    suspend fun deleteInvoice(id: Long) {
+        if (id <= 0) throw IllegalArgumentException("Invalid invoice id")
+        invoiceDao.deleteById(id)
+    }
 
     suspend fun getMonthlyGoal(): Double {
         return settingsDao.get("monthly_goal")?.toDoubleOrNull() ?: 3000.0
     }
 
     suspend fun setMonthlyGoal(value: Double) {
+        if (value <= 0 || value > SettingsValidator.MAX_MONTHLY_GOAL) {
+            throw IllegalArgumentException("Invalid monthly goal")
+        }
         settingsDao.insert(Settings("monthly_goal", value.toString()))
     }
 
@@ -180,7 +194,7 @@ class InvoiceRepository(
         return invoiceDao.getSpentSince(start)
     }
 
-    /** Total gastado: suma de todos los gastos (facturas tipo expense) en la base de datos. */
+    /** Total spent: sum of all expenses in the database. */
     suspend fun getTotalExpenses(): Double = invoiceDao.getTotalExpenses()
 
     private fun monthRangeIso(ym: YearMonth): Pair<String, String> {
@@ -194,6 +208,13 @@ class InvoiceRepository(
         val rows = invoiceDao.getDailyExpenseSums(start, end)
         val daily = ExpenseChartAggregates.dailySeriesWithZeros(rows, ym.lengthOfMonth())
         return ExpenseChartAggregates.buildBarPoints(ym, granularity, daily)
+    }
+
+    private fun requireValidInvoice(invoice: Invoice, products: List<InvoiceProductInput>) {
+        when (val result = InvoiceValidator.validateForSave(invoice, products)) {
+            is ValidationResult.Invalid -> throw IllegalArgumentException(result.reason.name)
+            ValidationResult.Ok -> Unit
+        }
     }
 
     private fun parseBrandArgbHex(raw: String): Int? {

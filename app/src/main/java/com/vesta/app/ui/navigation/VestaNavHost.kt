@@ -1,12 +1,14 @@
 package com.vesta.app.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -21,7 +23,6 @@ import kotlinx.coroutines.launch
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.vesta.app.data.model.AppLanguage
@@ -33,22 +34,13 @@ import com.vesta.app.ui.screens.FormScreen
 import com.vesta.app.ui.screens.InvoicesScreen
 import com.vesta.app.ui.screens.SettingsScreen
 import com.vesta.app.ui.viewmodel.DashboardViewModelFactory
+import com.vesta.app.ui.viewmodel.DetailLoadState
 import com.vesta.app.ui.viewmodel.DetailViewModelFactory
 import com.vesta.app.ui.viewmodel.FormViewModelFactory
 import com.vesta.app.ui.viewmodel.InvoicesViewModelFactory
 import com.vesta.app.ui.viewmodel.SettingsViewModelFactory
 import com.vesta.app.ui.viewmodel.SettingsSavedOutcome
-
-private fun navigateToDashboard(navController: NavHostController) {
-    navController.navigate(NavRoutes.Dashboard) {
-        popUpTo(navController.graph.startDestinationId) {
-            inclusive = false
-            saveState = false
-        }
-        launchSingleTop = true
-        restoreState = false
-    }
-}
+import kotlinx.coroutines.delay
 
 @Composable
 fun VestaNavHost(
@@ -62,10 +54,30 @@ fun VestaNavHost(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val settingsSavedMessage = stringResource(R.string.settings_saved)
+    val deleteErrorMessage = stringResource(R.string.delete_error)
+    val invoiceDeletedMessage = stringResource(R.string.invoice_deleted_success)
+
+    fun scheduleDashboardRefresh() {
+        scope.launch {
+            delay(NAV_FADE_MS.toLong())
+            dashboardRefreshTrigger++
+        }
+    }
+
+    fun goBackOneScreen() {
+        navController.popBackStack()
+        scheduleDashboardRefresh()
+    }
+
+    fun goBackToDashboard() {
+        if (!navController.popBackToDashboard()) {
+            navController.popBackStack()
+        }
+        scheduleDashboardRefresh()
+    }
 
     suspend fun handleSettingsSaved(outcome: SettingsSavedOutcome) {
-        dashboardRefreshTrigger++
-        navigateToDashboard(navController)
+        goBackToDashboard()
         onBrandArgbApplied(outcome.brandArgb)
         onCurrencyApplied(outcome.displayCurrency)
         if (outcome.languageChanged) {
@@ -76,15 +88,20 @@ fun VestaNavHost(
             duration = SnackbarDuration.Short
         )
     }
-    fun onBackToDashboard() {
-        dashboardRefreshTrigger++
-        navController.popBackStack()
-    }
     fun onSaveSuccessWithNotification(message: String) {
-        onBackToDashboard()
+        goBackToDashboard()
         scope.launch {
             snackbarHostState.showSnackbar(
                 message = message,
+                duration = SnackbarDuration.Short
+            )
+        }
+    }
+    fun onDeleteSuccessWithNotification() {
+        goBackToDashboard()
+        scope.launch {
+            snackbarHostState.showSnackbar(
+                message = invoiceDeletedMessage,
                 duration = SnackbarDuration.Short
             )
         }
@@ -95,9 +112,11 @@ fun VestaNavHost(
     NavHost(
         navController = navController,
         startDestination = NavRoutes.Dashboard,
-        modifier = Modifier.padding(innerPadding)
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding)
     ) {
-        composable(NavRoutes.Dashboard) { backStackEntry ->
+        vestaComposable(NavRoutes.Dashboard) { backStackEntry ->
             val viewModel: com.vesta.app.ui.viewmodel.DashboardViewModel = viewModel(
                 viewModelStoreOwner = backStackEntry,
                 factory = DashboardViewModelFactory(repository)
@@ -115,7 +134,7 @@ fun VestaNavHost(
                 onOpenSettings = { navController.navigate(NavRoutes.Settings) }
             )
         }
-        composable(NavRoutes.Settings) { backStackEntry ->
+        vestaComposable(NavRoutes.Settings) { backStackEntry ->
             val settingsVm: com.vesta.app.ui.viewmodel.SettingsViewModel = viewModel(
                 viewModelStoreOwner = backStackEntry,
                 factory = SettingsViewModelFactory(repository)
@@ -127,15 +146,12 @@ fun VestaNavHost(
                 onDisplayCurrencyChange = settingsVm::setDisplayCurrency,
                 onAppLanguageChange = settingsVm::setAppLanguage,
                 onRecentCountChange = settingsVm::setRecentCountText,
-                onBack = {
-                    dashboardRefreshTrigger++
-                    navController.popBackStack()
-                },
+                onBack = { goBackOneScreen() },
                 onSaveRequest = settingsVm::save,
                 onSettingsSaved = { outcome -> handleSettingsSaved(outcome) }
             )
         }
-        composable(NavRoutes.Invoices) {
+        vestaComposable(NavRoutes.Invoices) {
             val viewModel: com.vesta.app.ui.viewmodel.InvoicesViewModel = viewModel(
                 factory = InvoicesViewModelFactory(repository)
             )
@@ -143,76 +159,96 @@ fun VestaNavHost(
                 searchQuery = viewModel.searchQuery,
                 invoices = viewModel.invoices,
                 onSearchChange = viewModel::setSearchQuery,
-                onBack = { onBackToDashboard() },
+                onBack = { goBackOneScreen() },
                 onAdd = { navController.navigate(NavRoutes.InvoiceForm) },
                 onInvoiceClick = { id -> navController.navigate(NavRoutes.invoiceDetail(id)) }
             )
         }
-        composable(
+        vestaComposable(
             route = NavRoutes.InvoiceDetail,
             arguments = listOf(navArgument("invoiceId") { type = NavType.LongType })
         ) { backStackEntry ->
             val invoiceId = backStackEntry.arguments?.getLong("invoiceId") ?: 0L
+            if (invoiceId <= 0L) {
+                LaunchedEffect(Unit) { goBackOneScreen() }
+                return@vestaComposable
+            }
             val viewModel: com.vesta.app.ui.viewmodel.DetailViewModel = viewModel(
                 factory = DetailViewModelFactory(repository, invoiceId)
             )
+            val detailLoadState by viewModel.loadState.collectAsState()
             DetailScreen(
-                detail = viewModel.detail,
-                onBack = { onBackToDashboard() },
-                onEdit = { viewModel.detail.value?.invoice?.id?.let { id ->
-                    navController.navigate(NavRoutes.invoiceFormEdit(id))
-                } },
-                onDelete = { viewModel.delete { onBackToDashboard() } },
-                onRefresh = viewModel::load
+                loadState = detailLoadState,
+                onBack = { goBackOneScreen() },
+                onEdit = {
+                    val state = detailLoadState
+                    if (state is DetailLoadState.Loaded) {
+                        navController.navigate(NavRoutes.invoiceFormEdit(state.detail.invoice.id))
+                    }
+                },
+                onDelete = viewModel::delete,
+                onRefresh = viewModel::load,
+                onDeleteSuccess = { onDeleteSuccessWithNotification() },
+                onDeleteFailed = {
+                    scope.launch {
+                        snackbarHostState.showSnackbar(
+                            message = deleteErrorMessage,
+                            duration = SnackbarDuration.Short
+                        )
+                    }
+                }
             )
         }
-        composable(NavRoutes.InvoiceForm) {
+        vestaComposable(NavRoutes.InvoiceForm) {
             val viewModel: com.vesta.app.ui.viewmodel.FormViewModel = viewModel(
                 factory = FormViewModelFactory(repository, editId = null)
             )
+            val formLoadState by viewModel.loadState.collectAsState()
             FormScreen(
                 state = viewModel.state,
                 isEdit = viewModel.isEdit,
+                loadState = formLoadState,
                 onAmountChange = viewModel::setAmount,
                 onClientNameChange = viewModel::setClientName,
                 onDueDateChange = viewModel::setDueDate,
-                onCategoryChange = viewModel::setCategory,
                 onDescriptionChange = viewModel::setDescription,
                 onAddProductLine = viewModel::addProductLine,
                 onRemoveProductLine = viewModel::removeProductLine,
                 onProductNameChange = viewModel::setProductName,
                 onProductQuantityChange = viewModel::setProductQuantity,
                 onProductUnitPriceChange = viewModel::setProductUnitPrice,
-                onBack = { onBackToDashboard() },
+                onBack = { goBackOneScreen() },
                 onSaveRequest = { viewModel.save() },
                 onSaveSuccess = { onSaveSuccessWithNotification(it) }
             )
         }
-        composable(
+        vestaComposable(
             route = NavRoutes.InvoiceFormEdit,
             arguments = listOf(navArgument("invoiceId") { type = NavType.LongType })
         ) { backStackEntry ->
             val invoiceId = backStackEntry.arguments?.getLong("invoiceId") ?: 0L
-            val editId = if (invoiceId == 0L) null else invoiceId
+            if (invoiceId <= 0L) {
+                LaunchedEffect(Unit) { goBackOneScreen() }
+                return@vestaComposable
+            }
             val viewModel: com.vesta.app.ui.viewmodel.FormViewModel = viewModel(
-                factory = FormViewModelFactory(repository, editId = editId)
+                factory = FormViewModelFactory(repository, editId = invoiceId)
             )
-            val loadedForEdit by viewModel.loadedForEdit.collectAsState()
+            val formLoadState by viewModel.loadState.collectAsState()
             FormScreen(
                 state = viewModel.state,
                 isEdit = true,
-                loadedForEdit = loadedForEdit,
+                loadState = formLoadState,
                 onAmountChange = viewModel::setAmount,
                 onClientNameChange = viewModel::setClientName,
                 onDueDateChange = viewModel::setDueDate,
-                onCategoryChange = viewModel::setCategory,
                 onDescriptionChange = viewModel::setDescription,
                 onAddProductLine = viewModel::addProductLine,
                 onRemoveProductLine = viewModel::removeProductLine,
                 onProductNameChange = viewModel::setProductName,
                 onProductQuantityChange = viewModel::setProductQuantity,
                 onProductUnitPriceChange = viewModel::setProductUnitPrice,
-                onBack = { onBackToDashboard() },
+                onBack = { goBackOneScreen() },
                 onSaveRequest = { viewModel.save() },
                 onSaveSuccess = { onSaveSuccessWithNotification(it) }
             )

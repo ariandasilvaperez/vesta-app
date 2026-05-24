@@ -26,13 +26,13 @@ fun colorFromArgb(argb: Int): Color = Color(
 val Primary = Color(0xFF0D59F2)
 val PrimaryContrast = Color(0xFFFFFFFF)
 val Background = Color(0xFF121212)
-/** Elevated surfaces: gris neutro, un poco más claro que Background para leve relieve sin contraste fuerte. */
+/** Elevated surfaces: neutral gray, slightly lighter than [Background] for subtle depth. */
 val Card = Color(0xFF1C1C1C)
-/** Texto principal: blanco neutro (sin el frío azulado de slate-50 #F8FAFC). */
+/** Primary text: neutral white (not the cool tint of slate-50 #F8FAFC). */
 val TextPrimary = Color(0xFFFAFAFA)
-/** Secundarios / hints / labels: gris neutro, misma función que el antiguo slate-400 sin tinte azul. */
+/** Secondary text / hints / labels: neutral gray, same role as slate-400 without a blue cast. */
 val TextSecondary = Color(0xFFA3A3A3)
-/** Texto atenuado sobre fondos oscuros (blanco con alpha). */
+/** Muted text on dark backgrounds (white with alpha). */
 val TextMuted = Color(0x80FAFAFA)
 val Border = Color(0x1AFFFFFF)
 val Error = Color(0xFFEF4444)

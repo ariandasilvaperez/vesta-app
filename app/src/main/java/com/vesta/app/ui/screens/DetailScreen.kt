@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -19,18 +20,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Store
-import com.vesta.app.ui.components.DeleteConfirmDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,7 +39,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,8 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.vesta.app.R
 import com.vesta.app.data.entity.InvoiceProduct
-import com.vesta.app.data.model.InvoiceWithProducts
-import com.vesta.app.ui.theme.Background
+import com.vesta.app.ui.components.DeleteConfirmDialog
 import com.vesta.app.ui.theme.Card as CardColor
 import com.vesta.app.ui.theme.Design
 import com.vesta.app.ui.theme.Error
@@ -63,33 +61,93 @@ import com.vesta.app.ui.util.CurrencyFormat
 import com.vesta.app.ui.util.LocalCurrencyFormat
 import com.vesta.app.ui.util.appLocale
 import com.vesta.app.ui.util.formatDueDateDisplay
-import kotlinx.coroutines.flow.StateFlow
+import com.vesta.app.ui.viewmodel.DeleteInvoiceResult
+import com.vesta.app.ui.viewmodel.DetailLoadState
 
 @Composable
 fun DetailScreen(
-    detail: StateFlow<InvoiceWithProducts?>,
+    loadState: DetailLoadState,
     onBack: () -> Unit,
     onEdit: () -> Unit,
-    onDelete: () -> Unit,
-    onRefresh: () -> Unit = {}
+    onDelete: (onResult: (DeleteInvoiceResult) -> Unit) -> Unit,
+    onRefresh: () -> Unit = {},
+    onDeleteSuccess: () -> Unit = {},
+    onDeleteFailed: () -> Unit = {}
 ) {
-    val wp by detail.collectAsState()
     LaunchedEffect(Unit) { onRefresh() }
     var showDeleteDialog by remember { mutableStateOf(false) }
     if (showDeleteDialog) {
         DeleteConfirmDialog(
             onDismissRequest = { showDeleteDialog = false },
             onConfirm = {
-                onDelete()
-                showDeleteDialog = false
+                onDelete { result ->
+                    showDeleteDialog = false
+                    when (result) {
+                        DeleteInvoiceResult.Ok -> onDeleteSuccess()
+                        DeleteInvoiceResult.Failed -> onDeleteFailed()
+                    }
+                }
             }
         )
     }
-    val wpValue = wp
-    if (wpValue == null) {
-        Text(stringResource(R.string.loading), color = TextSecondary, modifier = Modifier.padding(Design.ScreenPadding))
-        return
+
+    when (loadState) {
+        DetailLoadState.Loading -> {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(Design.ScreenPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+            }
+            return
+        }
+        DetailLoadState.NotFound -> {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(Design.ScreenPadding),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    stringResource(R.string.invoice_not_found),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = TextSecondary
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+                Button(
+                    onClick = onBack,
+                    shape = RoundedCornerShape(28.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary
+                    )
+                ) {
+                    Text(stringResource(R.string.back))
+                }
+            }
+            return
+        }
+        is DetailLoadState.Loaded -> {
+            DetailContent(
+                loadState = loadState,
+                onBack = onBack,
+                onEdit = onEdit,
+                onShowDeleteDialog = { showDeleteDialog = true }
+            )
+        }
     }
+}
+
+@Composable
+private fun DetailContent(
+    loadState: DetailLoadState.Loaded,
+    onBack: () -> Unit,
+    onEdit: () -> Unit,
+    onShowDeleteDialog: () -> Unit
+) {
+    val wpValue = loadState.detail
     val inVoice = wpValue.invoice
     val products = wpValue.products
     val money = LocalCurrencyFormat.current
@@ -101,7 +159,6 @@ fun DetailScreen(
             .windowInsetsPadding(WindowInsets.statusBars)
             .padding(Design.ScreenPadding)
     ) {
-        // Header: mismo padding superior que Edit Invoice (Scaffold innerPadding + Design.ScreenPadding)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -121,7 +178,6 @@ fun DetailScreen(
             )
             Spacer(modifier = Modifier.size(24.dp))
         }
-        // Amount section igual que en el formulario (texto estático en lugar de input)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -164,19 +220,12 @@ fun DetailScreen(
             )
         }
         Spacer(modifier = Modifier.height(32.dp))
-        // Details list: cards with icon box + label + value
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             DetailRow(
                 label = stringResource(R.string.client_merchant),
                 value = inVoice.clientName,
                 icon = Icons.Default.Store,
                 showChevron = true
-            )
-            DetailRow(
-                label = stringResource(R.string.category),
-                value = inVoice.category ?: stringResource(R.string.em_dash),
-                icon = Icons.Default.Category,
-                showChevron = false
             )
             DetailCardDescription(
                 label = stringResource(R.string.description_label),
@@ -187,7 +236,6 @@ fun DetailScreen(
             }
         }
         Spacer(modifier = Modifier.height(40.dp))
-        // Actions: Edit (outlined) + Delete (filled style with Error)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -198,12 +246,17 @@ fun DetailScreen(
                 shape = RoundedCornerShape(28.dp),
                 contentPadding = PaddingValues(vertical = 16.dp)
             ) {
-                Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                Icon(
+                    Icons.Default.Edit,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
                 Spacer(modifier = Modifier.size(8.dp))
                 Text(stringResource(R.string.edit), color = MaterialTheme.colorScheme.primary)
             }
             OutlinedButton(
-                onClick = { showDeleteDialog = true },
+                onClick = onShowDeleteDialog,
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(28.dp),
                 colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = Error),

@@ -173,7 +173,7 @@ fun ExpensesBarChartSection(
 }
 
 /**
- * Modo día: ancho fijo por columna + scroll horizontal para que cada barra tenga su número de día visible.
+ * Day mode: fixed column width + horizontal scroll so each bar shows its day label.
  */
 @Composable
 private fun DayChartWithScrollableLabels(bars: List<BarPoint>) {

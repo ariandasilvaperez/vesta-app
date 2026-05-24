@@ -7,6 +7,11 @@ import com.vesta.app.data.entity.Invoice
 import com.vesta.app.data.model.InvoiceProductInput
 import com.vesta.app.data.repository.InvoiceRepository
 import com.vesta.app.data.util.CurrencyConverter
+import com.vesta.app.data.util.NumericInputFilter
+import com.vesta.app.data.validation.DateValidator
+import com.vesta.app.data.validation.InvoiceValidator
+import com.vesta.app.data.validation.ProductValidator
+import com.vesta.app.data.validation.ValidationResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,11 +27,21 @@ data class FormState(
     val amount: String = "",
     val clientName: String = "",
     val dueDate: String = "",
-    val category: String = "",
     val description: String = "",
-    val type: String = "expense",
     val products: List<ProductLineState> = emptyList()
 )
+
+sealed class FormLoadState {
+    data object Loading : FormLoadState()
+    data object Ready : FormLoadState()
+    data object NotFound : FormLoadState()
+}
+
+sealed class SaveInvoiceResult {
+    data object Ok : SaveInvoiceResult()
+    data object ValidationFailed : SaveInvoiceResult()
+    data object PersistenceFailed : SaveInvoiceResult()
+}
 
 class FormViewModel(
     private val repository: InvoiceRepository,
@@ -39,14 +54,19 @@ class FormViewModel(
     private val _state = MutableStateFlow(FormState())
     val state: StateFlow<FormState> = _state.asStateFlow()
 
-    private val _loadedForEdit = MutableStateFlow(!isEdit)
-    val loadedForEdit: StateFlow<Boolean> = _loadedForEdit.asStateFlow()
+    private val _loadState = MutableStateFlow(
+        if (isEdit) FormLoadState.Loading else FormLoadState.Ready
+    )
+    val loadState: StateFlow<FormLoadState> = _loadState.asStateFlow()
 
     init {
         editId?.let { id ->
             viewModelScope.launch {
                 val currency = repository.getDisplayCurrency()
-                repository.getInvoiceWithProducts(id)?.let { wp ->
+                val wp = repository.getInvoiceWithProducts(id)
+                if (wp == null) {
+                    _loadState.value = FormLoadState.NotFound
+                } else {
                     val inv = wp.invoice
                     _state.value = FormState(
                         amount = CurrencyConverter.formatForInput(
@@ -54,9 +74,7 @@ class FormViewModel(
                         ),
                         clientName = inv.clientName,
                         dueDate = inv.dueDate.take(10),
-                        category = inv.category ?: "",
                         description = inv.description ?: "",
-                        type = inv.type,
                         products = wp.products.map { p ->
                             ProductLineState(
                                 name = p.name,
@@ -67,18 +85,24 @@ class FormViewModel(
                             )
                         }
                     )
+                    _loadState.value = FormLoadState.Ready
                 }
-                _loadedForEdit.value = true
             }
         }
     }
 
-    fun setAmount(v: String) { _state.value = _state.value.copy(amount = v) }
-    fun setClientName(v: String) { _state.value = _state.value.copy(clientName = v) }
-    fun setDueDate(v: String) { _state.value = _state.value.copy(dueDate = v) }
-    fun setCategory(v: String) { _state.value = _state.value.copy(category = v) }
-    fun setDescription(v: String) { _state.value = _state.value.copy(description = v) }
-    fun setType(v: String) { _state.value = _state.value.copy(type = v) }
+    fun setAmount(v: String) {
+        _state.value = _state.value.copy(amount = NumericInputFilter.filterDecimal(v))
+    }
+    fun setClientName(v: String) {
+        _state.value = _state.value.copy(clientName = v.take(InvoiceValidator.MAX_CLIENT_NAME_LENGTH))
+    }
+    fun setDueDate(v: String) {
+        _state.value = _state.value.copy(dueDate = NumericInputFilter.filterIsoDate(v))
+    }
+    fun setDescription(v: String) {
+        _state.value = _state.value.copy(description = v.take(InvoiceValidator.MAX_DESCRIPTION_LENGTH))
+    }
 
     fun addProductLine() {
         val list = _state.value.products + ProductLineState()
@@ -96,15 +120,15 @@ class FormViewModel(
     }
 
     fun setProductName(index: Int, v: String) {
-        updateProductLine(index) { it.copy(name = v) }
+        updateProductLine(index) { it.copy(name = v.take(ProductValidator.MAX_NAME_LENGTH)) }
     }
 
     fun setProductQuantity(index: Int, v: String) {
-        updateProductLine(index) { it.copy(quantity = v) }
+        updateProductLine(index) { it.copy(quantity = NumericInputFilter.filterDecimal(v)) }
     }
 
     fun setProductUnitPrice(index: Int, v: String) {
-        updateProductLine(index) { it.copy(unitPrice = v) }
+        updateProductLine(index) { it.copy(unitPrice = NumericInputFilter.filterDecimal(v)) }
     }
 
     private fun updateProductLine(index: Int, block: (ProductLineState) -> ProductLineState) {
@@ -129,10 +153,12 @@ class FormViewModel(
         }
     }
 
-    suspend fun save(): Boolean {
+    suspend fun save(): SaveInvoiceResult {
+        if (_loadState.value == FormLoadState.NotFound) return SaveInvoiceResult.ValidationFailed
         val s = _state.value
         val currency = repository.getDisplayCurrency()
-        val productsDisplay = parseProductInputs(s, forSave = true) ?: return false
+        val productsDisplay = parseProductInputs(s, forSave = true)
+            ?: return SaveInvoiceResult.ValidationFailed
         val products = productsDisplay.map {
             InvoiceProductInput(
                 name = it.name,
@@ -142,61 +168,43 @@ class FormViewModel(
             )
         }
         val amount = if (products.isNotEmpty()) {
-            products.sumOf { it.quantity * it.unitPrice }.takeIf { it > 0 } ?: return false
+            products.sumOf { it.quantity * it.unitPrice }.takeIf { it > 0 }
+                ?: return SaveInvoiceResult.ValidationFailed
         } else {
             val amountStr = s.amount.replace(",", ".").replace(" ", "").trim()
-            val displayAmount = amountStr.toDoubleOrNull()?.takeIf { it > 0 } ?: return false
+            val displayAmount = amountStr.toDoubleOrNull()?.takeIf { it > 0 }
+                ?: return SaveInvoiceResult.ValidationFailed
             CurrencyConverter.toCanonical(displayAmount, currency)
         }
-        if (s.clientName.isBlank()) return false
-        if (s.dueDate.isBlank()) return false
+        val dueDate = DateValidator.resolveDueDate(s.dueDate)
+            ?: return SaveInvoiceResult.ValidationFailed
         val invoice = Invoice(
             id = editId ?: 0L,
             amount = amount,
             clientName = s.clientName.trim(),
-            dueDate = s.dueDate.trim().take(10),
-            category = s.category.ifBlank { null },
-            description = s.description.ifBlank { null },
-            type = s.type
+            dueDate = dueDate,
+            description = s.description.ifBlank { null }
         )
+        val validation = InvoiceValidator.validateForSave(invoice, products)
+        if (validation is ValidationResult.Invalid) return SaveInvoiceResult.ValidationFailed
         return try {
             if (isEdit) {
                 repository.updateInvoiceWithProducts(invoice, products)
             } else {
                 repository.insertInvoiceWithProducts(invoice, products)
             }
-            true
+            SaveInvoiceResult.Ok
         } catch (_: Exception) {
-            false
+            SaveInvoiceResult.PersistenceFailed
         }
     }
 
-    /**
-     * null = a row with a name has invalid quantity/price; empty = no product lines (use manual amount).
-     * When [forSave] is false, partial invalid rows are skipped instead of failing.
-     */
     private fun parseProductInputs(s: FormState, forSave: Boolean): List<InvoiceProductInput>? {
-        val out = mutableListOf<InvoiceProductInput>()
-        for (line in s.products) {
-            if (line.name.isBlank()) continue
-            val q = parseDecimal(line.quantity)
-            if (q == null) {
-                if (forSave) return null else continue
-            }
-            val p = parseDecimal(line.unitPrice)
-            if (p == null) {
-                if (forSave) return null else continue
-            }
-            if (q <= 0 || p < 0) {
-                if (forSave) return null else continue
-            }
-            out.add(InvoiceProductInput(line.name.trim(), q, p, out.size))
+        val lines = s.products.map {
+            ProductValidator.ProductLineInput(it.name, it.quantity, it.unitPrice)
         }
-        return out
+        return ProductValidator.parseProductInputs(lines, forSave)
     }
-
-    private fun parseDecimal(raw: String): Double? =
-        raw.replace(",", ".").replace(" ", "").trim().toDoubleOrNull()
 }
 
 class FormViewModelFactory(

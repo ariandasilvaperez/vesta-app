@@ -2,9 +2,9 @@ package com.vesta.app.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewModelScope
 import com.vesta.app.data.entity.Invoice
 import com.vesta.app.data.repository.InvoiceRepository
+import com.vesta.app.data.validation.SearchSanitizer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import androidx.lifecycle.viewModelScope
 
 class InvoicesViewModel(private val repository: InvoiceRepository) : ViewModel() {
 
@@ -32,7 +33,7 @@ class InvoicesViewModel(private val repository: InvoiceRepository) : ViewModel()
     }
 
     fun setSearchQuery(query: String) {
-        _searchQuery.value = query
+        _searchQuery.value = SearchSanitizer.sanitize(query)
     }
 }
 

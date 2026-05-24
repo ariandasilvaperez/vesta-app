@@ -34,22 +34,22 @@ class DashboardViewModel(private val repository: InvoiceRepository) : ViewModel(
     }
 
     /**
-     * 1. Presupuesto del mes (configurado)
-     * 2. Total gastado = suma de todos los gastos en la BD (facturas type = expense)
-     * 3. Lo que queda = presupuesto - total gastado
-     * 4. Barra de progreso = total gastado / presupuesto
+     * 1. Monthly budget (from settings)
+     * 2. Total spent = sum of all expenses in the database
+     * 3. Remaining = budget - total spent
+     * 4. Progress bar = total spent / budget
      */
     suspend fun load() {
-        val presupuestoDelMes = repository.getMonthlyGoal()
-        val totalGastado = repository.getTotalExpenses()
+        val monthlyGoal = repository.getMonthlyGoal()
+        val totalSpent = repository.getTotalExpenses()
         val recentCount = repository.getRecentInvoicesCount()
         val recent = repository.getRecentList(recentCount)
         val chartMonth = repository.getChartSelectedMonthStored()
         val chartGranularity = repository.getChartGranularityStored()
         _state.update {
             it.copy(
-                monthlyGoal = presupuestoDelMes,
-                spentThisMonth = totalGastado,
+                monthlyGoal = monthlyGoal,
+                spentThisMonth = totalSpent,
                 recentInvoices = recent,
                 selectedChartMonth = chartMonth,
                 chartGranularity = chartGranularity

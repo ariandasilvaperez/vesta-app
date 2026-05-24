@@ -27,8 +27,8 @@ import com.vesta.app.ui.theme.GlassBorder
 import com.vesta.app.ui.theme.TextPrimary
 
 /**
- * Snackbar con diseño glass (pill shape, borde sutil).
- * Éxito: checkmark verde. Error: mismo estilo con icono de check (o warning).
+ * Glass-style snackbar (pill shape, subtle border).
+ * Success: green checkmark. Errors use the same layout with a check icon (or warning).
  */
 @Composable
 fun VestaSnackbar(

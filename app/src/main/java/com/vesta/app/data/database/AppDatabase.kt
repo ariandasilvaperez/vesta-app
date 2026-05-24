@@ -15,7 +15,7 @@ import com.vesta.app.data.entity.Settings
 
 @Database(
     entities = [Invoice::class, InvoiceProduct::class, Settings::class],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -58,13 +58,40 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `invoices_new` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `amount` REAL NOT NULL,
+                        `clientName` TEXT NOT NULL,
+                        `dueDate` TEXT NOT NULL,
+                        `description` TEXT,
+                        `createdAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    INSERT INTO `invoices_new` (`id`, `amount`, `clientName`, `dueDate`, `description`, `createdAt`)
+                    SELECT `id`, `amount`, `clientName`, `dueDate`, `description`, `createdAt`
+                    FROM `invoices`
+                    WHERE `type` = 'expense'
+                    """.trimIndent()
+                )
+                db.execSQL("DROP TABLE `invoices`")
+                db.execSQL("ALTER TABLE `invoices_new` RENAME TO `invoices`")
+            }
+        }
+
         private fun buildDatabase(context: Context): AppDatabase {
             return Room.databaseBuilder(
                 context.applicationContext,
                 AppDatabase::class.java,
                 DB_NAME
             )
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         super.onCreate(db)

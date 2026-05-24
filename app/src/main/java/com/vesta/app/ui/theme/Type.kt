@@ -6,7 +6,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/** Fuente única para toda la app (igual que en el form). */
+/** Single font family used across the app (matches the form screen). */
 private val AppFont = FontFamily.Default
 
 val VestaTypography = Typography(

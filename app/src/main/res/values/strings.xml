@@ -12,7 +12,7 @@
     <string name="em_dash">—</string>
     <string name="amount_placeholder">0.00</string>
     <string name="qty_placeholder">1</string>
-    <string name="date_placeholder">YYYY-MM-DD</string>
+    <string name="date_placeholder">YYYY-MM-DD (optional)</string>
 
     <!-- Dashboard -->
     <string name="brand_title">VESTA</string>
@@ -37,14 +37,14 @@
     <string name="invoice_amount">INVOICE AMOUNT</string>
     <string name="paid_on">Paid on %1$s</string>
     <string name="client_merchant">CLIENT / MERCHANT</string>
-    <string name="category">CATEGORY</string>
     <string name="description">Description</string>
     <string name="description_label">DESCRIPTION</string>
     <string name="no_description">No description.</string>
     <string name="products">PRODUCTS</string>
     <string name="product_qty_price">%1$s × %2$s</string>
-    <string name="type_income">Income</string>
-    <string name="type_expense">Expense</string>
+    <string name="invoice_not_found">Invoice not found.</string>
+    <string name="save_error">Could not save. Please try again.</string>
+    <string name="delete_error">Could not delete. Please try again.</string>
 
     <!-- Invoice form -->
     <string name="new_invoice">New Invoice</string>
@@ -64,9 +64,10 @@
     <string name="product_name_placeholder">e.g. Office supplies</string>
     <string name="qty">Qty</string>
     <string name="unit_price">Unit price</string>
-    <string name="form_validation_error">Check client name, due date (YYYY-MM-DD), and either a valid amount or complete product lines (name, quantity &gt; 0, unit price).</string>
+    <string name="form_validation_error">Check client name and either a valid amount or complete product lines (name, quantity &gt; 0, unit price). If you enter a due date, use YYYY-MM-DD.</string>
     <string name="invoice_saved_success">Invoice saved successfully</string>
     <string name="invoice_updated_success">Invoice updated successfully</string>
+    <string name="invoice_deleted_success">Invoice deleted successfully</string>
 
     <!-- Delete dialog -->
     <string name="delete_invoice_title">Delete invoice?</string>

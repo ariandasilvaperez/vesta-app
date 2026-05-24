@@ -11,7 +11,6 @@
     <string name="budget_overview">Resumen del presupuesto</string>
     <string name="budget_spent">%1$s gastados</string>
     <string name="cancel">Cancelar</string>
-    <string name="category">CATEGORÍA</string>
     <string name="chart_bar_day_cell_a11y_no_spend">%1$s, sin gasto</string>
     <string name="chart_bar_day_cell_a11y_with_amount">%1$s, %2$s</string>
     <string name="chart_by_day">Por día</string>
@@ -30,8 +29,9 @@
     <string name="currency_euro">Euro</string>
     <string name="currency_help">Los importes se guardan en euro y se convierten si eliges dólar (1 € ≈ %1$s $).</string>
     <string name="dashboard">Panel</string>
-    <string name="date_placeholder">AAAA-MM-DD</string>
+    <string name="date_placeholder">AAAA-MM-DD (opcional)</string>
     <string name="delete">Eliminar</string>
+    <string name="delete_error">No se pudo eliminar. Inténtalo de nuevo.</string>
     <string name="delete_invoice_message">Esta acción no se puede deshacer. Se perderán todos los datos asociados a esta factura.</string>
     <string name="delete_invoice_title">¿Eliminar factura?</string>
     <string name="description">Descripción</string>
@@ -41,9 +41,11 @@
     <string name="edit">Editar</string>
     <string name="edit_invoice">Editar factura</string>
     <string name="em_dash">—</string>
-    <string name="form_validation_error">Revisa el nombre del cliente, la fecha (AAAA-MM-DD) y un importe válido o líneas de producto completas (nombre, cantidad > 0, precio unitario).</string>
+    <string name="form_validation_error">Revisa el nombre del cliente y un importe válido o líneas de producto completas (nombre, cantidad > 0, precio unitario). Si escribes una fecha, usa AAAA-MM-DD.</string>
     <string name="invoice_amount">IMPORTE DE FACTURA</string>
+    <string name="invoice_deleted_success">Factura eliminada correctamente</string>
     <string name="invoice_details">Detalle de factura</string>
+    <string name="invoice_not_found">Factura no encontrada.</string>
     <string name="invoice_saved_success">Factura guardada correctamente</string>
     <string name="invoice_updated_success">Factura actualizada correctamente</string>
     <string name="invoices">Facturas</string>
@@ -72,6 +74,7 @@
     <string name="recent_invoices">Facturas recientes</string>
     <string name="recent_invoices_count">Facturas recientes a mostrar</string>
     <string name="remove_line">Quitar línea</string>
+    <string name="save_error">No se pudo guardar. Inténtalo de nuevo.</string>
     <string name="save_invoice">Guardar factura</string>
     <string name="save_settings">Guardar ajustes</string>
     <string name="search_placeholder">Buscar cliente, notas, productos…</string>
@@ -82,8 +85,6 @@
     <string name="settings">Ajustes</string>
     <string name="settings_saved">Ajustes guardados</string>
     <string name="settings_validation_error">Revisa la meta mensual (> 0) y el número de facturas recientes (1–20).</string>
-    <string name="type_expense">Gasto</string>
-    <string name="type_income">Ingreso</string>
     <string name="unit_price">Precio unitario</string>
     <string name="update_invoice">Actualizar factura</string>
     <string name="version_format">Versión %1$s</string>

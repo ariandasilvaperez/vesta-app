@@ -959,7 +959,6 @@ int string call_notification_incoming_text 0x7f0d002a
 int string call_notification_ongoing_text 0x7f0d002b
 int string call_notification_screening_text 0x7f0d002c
 int string cancel 0x7f0d002d
-int string category 0x7f0d002e
 int string chart_bar_day_cell_a11y_no_spend 0x7f0d002f
 int string chart_bar_day_cell_a11y_with_amount 0x7f0d0030
 int string chart_by_day 0x7f0d0031
@@ -984,6 +983,7 @@ int string date_placeholder 0x7f0d0043
 int string default_error_message 0x7f0d0044
 int string default_popup_window_title 0x7f0d0045
 int string delete 0x7f0d0046
+int string delete_error 0x7f0d00ca
 int string delete_invoice_message 0x7f0d0047
 int string delete_invoice_title 0x7f0d0048
 int string description 0x7f0d0049
@@ -998,7 +998,9 @@ int string form_validation_error 0x7f0d0051
 int string in_progress 0x7f0d0052
 int string indeterminate 0x7f0d0053
 int string invoice_amount 0x7f0d0054
+int string invoice_deleted_success 0x7f0d00cd
 int string invoice_details 0x7f0d0055
+int string invoice_not_found 0x7f0d00cb
 int string invoice_saved_success 0x7f0d0056
 int string invoice_updated_success 0x7f0d0057
 int string invoices 0x7f0d0058
@@ -1088,6 +1090,7 @@ int string recent_count_placeholder 0x7f0d00ab
 int string recent_invoices 0x7f0d00ac
 int string recent_invoices_count 0x7f0d00ad
 int string remove_line 0x7f0d00ae
+int string save_error 0x7f0d00cc
 int string save_invoice 0x7f0d00af
 int string save_settings 0x7f0d00b0
 int string search_menu_title 0x7f0d00b1
@@ -1109,8 +1112,6 @@ int string tab 0x7f0d00c0
 int string template_percent 0x7f0d00c1
 int string tooltip_description 0x7f0d00c2
 int string tooltip_label 0x7f0d00c3
-int string type_expense 0x7f0d00c4
-int string type_income 0x7f0d00c5
 int string unit_price 0x7f0d00c6
 int string update_invoice 0x7f0d00c7
 int string version_format 0x7f0d00c8

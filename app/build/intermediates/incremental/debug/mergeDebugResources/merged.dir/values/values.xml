@@ -329,7 +329,6 @@
     <string name="call_notification_ongoing_text">Ongoing call</string>
     <string name="call_notification_screening_text">Screening an incoming call</string>
     <string name="cancel">Cancel</string>
-    <string name="category">CATEGORY</string>
     <string name="chart_bar_day_cell_a11y_no_spend">%1$s, no spending</string>
     <string name="chart_bar_day_cell_a11y_with_amount">%1$s, %2$s</string>
     <string name="chart_by_day">By day</string>
@@ -350,10 +349,11 @@
     <string name="currency_euro">Euro</string>
     <string name="currency_help">Amounts are stored in euro and converted when you choose US dollar (1 € ≈ %1$s $).</string>
     <string name="dashboard">Dashboard</string>
-    <string name="date_placeholder">YYYY-MM-DD</string>
+    <string name="date_placeholder">YYYY-MM-DD (optional)</string>
     <string name="default_error_message">"Invalid input"</string>
     <string name="default_popup_window_title" ns2:ignore="ExtraTranslation">"Pop-Up Window"</string>
     <string name="delete">Delete</string>
+    <string name="delete_error">Could not delete. Please try again.</string>
     <string name="delete_invoice_message">This action cannot be undone. All data associated with this invoice will be lost.</string>
     <string name="delete_invoice_title">Delete invoice?</string>
     <string name="description">Description</string>
@@ -364,11 +364,13 @@
     <string name="edit">Edit</string>
     <string name="edit_invoice">Edit Invoice</string>
     <string name="em_dash">—</string>
-    <string name="form_validation_error">Check client name, due date (YYYY-MM-DD), and either a valid amount or complete product lines (name, quantity > 0, unit price).</string>
+    <string name="form_validation_error">Check client name and either a valid amount or complete product lines (name, quantity > 0, unit price). If you enter a due date, use YYYY-MM-DD.</string>
     <string name="in_progress">In progress</string>
     <string name="indeterminate">Partially checked</string>
     <string name="invoice_amount">INVOICE AMOUNT</string>
+    <string name="invoice_deleted_success">Invoice deleted successfully</string>
     <string name="invoice_details">Invoice Details</string>
+    <string name="invoice_not_found">Invoice not found.</string>
     <string name="invoice_saved_success">Invoice saved successfully</string>
     <string name="invoice_updated_success">Invoice updated successfully</string>
     <string name="invoices">Invoices</string>
@@ -462,6 +464,7 @@
     <string name="recent_invoices">Recent Invoices</string>
     <string name="recent_invoices_count">Recent invoices count</string>
     <string name="remove_line">Remove line</string>
+    <string name="save_error">Could not save. Please try again.</string>
     <string name="save_invoice">Save Invoice</string>
     <string name="save_settings">Save settings</string>
     <string name="search_menu_title">Search</string>
@@ -483,8 +486,6 @@
     <string name="template_percent"><ns1:g id="percentage">%1$d</ns1:g> percent.</string>
     <string name="tooltip_description">tooltip</string>
     <string name="tooltip_label">show tooltip</string>
-    <string name="type_expense">Expense</string>
-    <string name="type_income">Income</string>
     <string name="unit_price">Unit price</string>
     <string name="update_invoice">Update Invoice</string>
     <string name="version_format">Version %1$s</string>

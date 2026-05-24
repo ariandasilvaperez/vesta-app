@@ -12,7 +12,7 @@
     <string name="em_dash">—</string>
     <string name="amount_placeholder">0,00</string>
     <string name="qty_placeholder">1</string>
-    <string name="date_placeholder">AAAA-MM-DD</string>
+    <string name="date_placeholder">AAAA-MM-DD (opcional)</string>
 
     <!-- Dashboard -->
     <string name="brand_title">VESTA</string>
@@ -37,14 +37,14 @@
     <string name="invoice_amount">IMPORTE DE FACTURA</string>
     <string name="paid_on">Pagado el %1$s</string>
     <string name="client_merchant">CLIENTE / COMERCIO</string>
-    <string name="category">CATEGORÍA</string>
     <string name="description">Descripción</string>
     <string name="description_label">DESCRIPCIÓN</string>
     <string name="no_description">Sin descripción.</string>
     <string name="products">PRODUCTOS</string>
     <string name="product_qty_price">%1$s × %2$s</string>
-    <string name="type_income">Ingreso</string>
-    <string name="type_expense">Gasto</string>
+    <string name="invoice_not_found">Factura no encontrada.</string>
+    <string name="save_error">No se pudo guardar. Inténtalo de nuevo.</string>
+    <string name="delete_error">No se pudo eliminar. Inténtalo de nuevo.</string>
 
     <!-- Invoice form -->
     <string name="new_invoice">Nueva factura</string>
@@ -64,9 +64,10 @@
     <string name="product_name_placeholder">p. ej. Material de oficina</string>
     <string name="qty">Cant.</string>
     <string name="unit_price">Precio unitario</string>
-    <string name="form_validation_error">Revisa el nombre del cliente, la fecha (AAAA-MM-DD) y un importe válido o líneas de producto completas (nombre, cantidad &gt; 0, precio unitario).</string>
+    <string name="form_validation_error">Revisa el nombre del cliente y un importe válido o líneas de producto completas (nombre, cantidad &gt; 0, precio unitario). Si escribes una fecha, usa AAAA-MM-DD.</string>
     <string name="invoice_saved_success">Factura guardada correctamente</string>
     <string name="invoice_updated_success">Factura actualizada correctamente</string>
+    <string name="invoice_deleted_success">Factura eliminada correctamente</string>
 
     <!-- Delete dialog -->
     <string name="delete_invoice_title">¿Eliminar factura?</string>

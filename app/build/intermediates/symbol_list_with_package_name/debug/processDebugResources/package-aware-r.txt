@@ -960,7 +960,6 @@ string call_notification_incoming_text
 string call_notification_ongoing_text
 string call_notification_screening_text
 string cancel
-string category
 string chart_bar_day_cell_a11y_no_spend
 string chart_bar_day_cell_a11y_with_amount
 string chart_by_day
@@ -985,6 +984,7 @@ string date_placeholder
 string default_error_message
 string default_popup_window_title
 string delete
+string delete_error
 string delete_invoice_message
 string delete_invoice_title
 string description
@@ -999,7 +999,9 @@ string form_validation_error
 string in_progress
 string indeterminate
 string invoice_amount
+string invoice_deleted_success
 string invoice_details
+string invoice_not_found
 string invoice_saved_success
 string invoice_updated_success
 string invoices
@@ -1089,6 +1091,7 @@ string recent_count_placeholder
 string recent_invoices
 string recent_invoices_count
 string remove_line
+string save_error
 string save_invoice
 string save_settings
 string search_menu_title
@@ -1110,8 +1113,6 @@ string tab
 string template_percent
 string tooltip_description
 string tooltip_label
-string type_expense
-string type_income
 string unit_price
 string update_invoice
 string version_format
