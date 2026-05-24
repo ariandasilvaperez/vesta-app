@@ -1,15 +1,23 @@
 [
     {
-        "merged": "C:\\Users\\dasil\\OneDrive\\Escritorio\\Trabajo\\wetransfer_apps-bigtv_2026-03-10_0957\\OXOO-ANDROID\\gradle\\daemon\\8.9\\com.vesta.app-debug-60:\\drawable_ic_launcher_foreground.xml.flat",
-        "source": "C:\\Users\\dasil\\OneDrive\\Escritorio\\Trabajo\\wetransfer_apps-bigtv_2026-03-10_0957\\OXOO-ANDROID\\gradle\\daemon\\8.9\\com.vesta.app-main-62:\\drawable\\ic_launcher_foreground.xml"
+        "merged": "com.vesta.app-debug-60:/drawable_ic_launcher_background.xml.flat",
+        "source": "com.vesta.app-main-62:/drawable/ic_launcher_background.xml"
     },
     {
-        "merged": "C:\\Users\\dasil\\OneDrive\\Escritorio\\Trabajo\\wetransfer_apps-bigtv_2026-03-10_0957\\OXOO-ANDROID\\gradle\\daemon\\8.9\\com.vesta.app-debug-60:\\mipmap-hdpi_ic_launcher.xml.flat",
-        "source": "C:\\Users\\dasil\\OneDrive\\Escritorio\\Trabajo\\wetransfer_apps-bigtv_2026-03-10_0957\\OXOO-ANDROID\\gradle\\daemon\\8.9\\com.vesta.app-main-62:\\mipmap-hdpi\\ic_launcher.xml"
+        "merged": "com.vesta.app-debug-60:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.vesta.app-main-62:/drawable/ic_launcher_foreground.xml"
     },
     {
-        "merged": "C:\\Users\\dasil\\OneDrive\\Escritorio\\Trabajo\\wetransfer_apps-bigtv_2026-03-10_0957\\OXOO-ANDROID\\gradle\\daemon\\8.9\\com.vesta.app-debug-60:\\drawable_ic_launcher_background.xml.flat",
-        "source": "C:\\Users\\dasil\\OneDrive\\Escritorio\\Trabajo\\wetransfer_apps-bigtv_2026-03-10_0957\\OXOO-ANDROID\\gradle\\daemon\\8.9\\com.vesta.app-main-62:\\drawable\\ic_launcher_background.xml"
+        "merged": "com.vesta.app-debug-60:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "com.vesta.app-main-62:/mipmap-anydpi-v26/ic_launcher_round.xml"
+    },
+    {
+        "merged": "com.vesta.app-debug-60:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.vesta.app-main-62:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "com.vesta.app-debug-60:/mipmap-hdpi_ic_launcher.xml.flat",
+        "source": "com.vesta.app-main-62:/mipmap-hdpi/ic_launcher.xml"
     },
     {
         "merged": "com.vesta.app-debug-60:/xml_locales_config.xml.flat",

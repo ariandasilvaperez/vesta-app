@@ -8,17 +8,18 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vesta.app.R
-import com.vesta.app.ui.components.VestaSnackbar
+import com.vesta.app.ui.components.VestaSnackbarHost
 import kotlinx.coroutines.launch
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -107,14 +108,17 @@ fun VestaNavHost(
         }
     }
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) { data -> VestaSnackbar(data) } }
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { innerPadding ->
-    NavHost(
-        navController = navController,
-        startDestination = NavRoutes.Dashboard,
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .padding(innerPadding)
+    ) {
+    NavHost(
+        navController = navController,
+        startDestination = NavRoutes.Dashboard,
+        modifier = Modifier.fillMaxSize()
     ) {
         vestaComposable(NavRoutes.Dashboard) { backStackEntry ->
             val viewModel: com.vesta.app.ui.viewmodel.DashboardViewModel = viewModel(
@@ -253,6 +257,11 @@ fun VestaNavHost(
                 onSaveSuccess = { onSaveSuccessWithNotification(it) }
             )
         }
+    }
+        VestaSnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.fillMaxSize()
+        )
     }
     }
 }

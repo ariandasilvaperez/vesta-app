@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,7 +29,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
@@ -47,7 +47,7 @@ import com.vesta.app.R
 import com.vesta.app.data.validation.InvoiceValidator
 import com.vesta.app.data.validation.ProductValidator
 import com.vesta.app.ui.components.UnderlineField
-import com.vesta.app.ui.components.VestaSnackbar
+import com.vesta.app.ui.components.VestaSnackbarHost
 import com.vesta.app.ui.theme.Design
 import com.vesta.app.ui.theme.TextPrimary
 import com.vesta.app.ui.theme.TextSecondary
@@ -104,12 +104,16 @@ fun FormScreen(
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) { data -> VestaSnackbar(data) } }
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+        ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
                 .verticalScroll(rememberScrollState())
         ) {
             Row(
@@ -310,6 +314,11 @@ fun FormScreen(
                         )
                 )
             }
+        }
+            VestaSnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.fillMaxSize()
+            )
         }
     }
 }

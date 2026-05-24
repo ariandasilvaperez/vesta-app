@@ -6,6 +6,10 @@ color ic_launcher_foreground
 drawable ic_launcher_background
 drawable ic_launcher_foreground
 mipmap ic_launcher
+mipmap ic_launcher_round
+string about_description
+string about_footer
+string about_tagline
 string add
 string add_product_line
 string amount_placeholder
@@ -49,6 +53,7 @@ string edit_invoice
 string em_dash
 string form_validation_error
 string invoice_amount
+string invoice_date
 string invoice_deleted_success
 string invoice_details
 string invoice_not_found
@@ -66,7 +71,6 @@ string no_description
 string no_invoices_match
 string no_invoices_yet
 string no_invoices_yet_add
-string paid_on
 string product_line_title
 string product_name
 string product_name_placeholder

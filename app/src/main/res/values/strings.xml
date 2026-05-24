@@ -35,7 +35,7 @@
     <!-- Invoice detail -->
     <string name="invoice_details">Invoice Details</string>
     <string name="invoice_amount">INVOICE AMOUNT</string>
-    <string name="paid_on">Paid on %1$s</string>
+    <string name="invoice_date">Date: %1$s</string>
     <string name="client_merchant">CLIENT / MERCHANT</string>
     <string name="description">Description</string>
     <string name="description_label">DESCRIPTION</string>
@@ -88,6 +88,9 @@
     <string name="language_english">English</string>
     <string name="language_spanish">Spanish</string>
     <string name="section_about">About</string>
+    <string name="about_tagline">Your money, clearly organized</string>
+    <string name="about_description">Track invoices and everyday spending, stay on top of your monthly budget, and see where your money goes — all in one place.</string>
+    <string name="about_footer">© %1$d Vesta</string>
     <string name="version_format">Version %1$s</string>
     <string name="save_settings">Save settings</string>
     <string name="settings_saved">Settings saved</string>

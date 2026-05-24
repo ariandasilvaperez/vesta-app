@@ -35,16 +35,21 @@ class DashboardViewModel(private val repository: InvoiceRepository) : ViewModel(
 
     /**
      * 1. Monthly budget (from settings)
-     * 2. Total spent = sum of all expenses in the database
-     * 3. Remaining = budget - total spent
-     * 4. Progress bar = total spent / budget
+     * 2. Spent = total of all recorded expenses (matches list/chart data regardless of due date month)
+     * 3. Remaining = budget - spent
+     * 4. Progress bar = spent / budget
      */
     suspend fun load() {
         val monthlyGoal = repository.getMonthlyGoal()
         val totalSpent = repository.getTotalExpenses()
         val recentCount = repository.getRecentInvoicesCount()
         val recent = repository.getRecentList(recentCount)
-        val chartMonth = repository.getChartSelectedMonthStored()
+        val now = currentMonth()
+        val storedChartMonth = repository.getChartSelectedMonthStored()
+        val chartMonth = if (storedChartMonth.isAfter(now)) now else storedChartMonth
+        if (chartMonth != storedChartMonth) {
+            repository.setChartSelectedMonthStored(chartMonth)
+        }
         val chartGranularity = repository.getChartGranularityStored()
         _state.update {
             it.copy(
@@ -83,12 +88,16 @@ class DashboardViewModel(private val repository: InvoiceRepository) : ViewModel(
 
     fun selectNextChartMonth() {
         viewModelScope.launch {
+            val now = currentMonth()
             val newMonth = _state.value.selectedChartMonth.plusMonths(1)
+            if (newMonth.isAfter(now)) return@launch
             repository.setChartSelectedMonthStored(newMonth)
             _state.update { it.copy(selectedChartMonth = newMonth) }
             refreshChart()
         }
     }
+
+    private fun currentMonth(): YearMonth = YearMonth.now(ZoneId.systemDefault())
 }
 
 class DashboardViewModelFactory(private val repository: InvoiceRepository) : ViewModelProvider.Factory {

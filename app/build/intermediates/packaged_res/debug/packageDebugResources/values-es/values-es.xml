@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="about_description">Registra facturas y gastos del día a día, controla tu presupuesto mensual y entiende tus hábitos de un vistazo.</string>
+    <string name="about_footer">© %1$d Vesta</string>
+    <string name="about_tagline">Tu dinero, bajo control</string>
     <string name="add">Añadir</string>
     <string name="add_product_line">Añadir línea de producto</string>
     <string name="amount_placeholder">0,00</string>
@@ -43,6 +46,7 @@
     <string name="em_dash">—</string>
     <string name="form_validation_error">Revisa el nombre del cliente y un importe válido o líneas de producto completas (nombre, cantidad > 0, precio unitario). Si escribes una fecha, usa AAAA-MM-DD.</string>
     <string name="invoice_amount">IMPORTE DE FACTURA</string>
+    <string name="invoice_date">Fecha: %1$s</string>
     <string name="invoice_deleted_success">Factura eliminada correctamente</string>
     <string name="invoice_details">Detalle de factura</string>
     <string name="invoice_not_found">Factura no encontrada.</string>
@@ -60,7 +64,6 @@
     <string name="no_invoices_match">Ninguna factura coincide con tu búsqueda.</string>
     <string name="no_invoices_yet">Aún no hay facturas.</string>
     <string name="no_invoices_yet_add">Aún no hay facturas. Pulsa + para añadir una.</string>
-    <string name="paid_on">Pagado el %1$s</string>
     <string name="product_line_title">PRODUCTO %1$d</string>
     <string name="product_name">Nombre del producto</string>
     <string name="product_name_placeholder">p. ej. Material de oficina</string>

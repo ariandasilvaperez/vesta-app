@@ -54,6 +54,7 @@ fun ExpensesBarChartSection(
     chartMonth: YearMonth,
     granularity: ChartGranularity,
     bars: List<BarPoint>,
+    canGoToNextMonth: Boolean = true,
     onGranularityChange: (ChartGranularity) -> Unit,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
@@ -98,10 +99,15 @@ fun ExpensesBarChartSection(
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.Center
             )
-            IconButton(onClick = onNextMonth) {
+            IconButton(onClick = onNextMonth, enabled = canGoToNextMonth) {
                 Icon(
                     Icons.Default.ChevronRight,
-                    contentDescription = stringResource(R.string.chart_month_next)
+                    contentDescription = stringResource(R.string.chart_month_next),
+                    tint = if (canGoToNextMonth) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        TextSecondary.copy(alpha = 0.35f)
+                    }
                 )
             }
         }

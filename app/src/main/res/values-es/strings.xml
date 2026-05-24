@@ -35,7 +35,7 @@
     <!-- Invoice detail -->
     <string name="invoice_details">Detalle de factura</string>
     <string name="invoice_amount">IMPORTE DE FACTURA</string>
-    <string name="paid_on">Pagado el %1$s</string>
+    <string name="invoice_date">Fecha: %1$s</string>
     <string name="client_merchant">CLIENTE / COMERCIO</string>
     <string name="description">Descripción</string>
     <string name="description_label">DESCRIPCIÓN</string>
@@ -88,6 +88,9 @@
     <string name="language_english">Inglés</string>
     <string name="language_spanish">Español</string>
     <string name="section_about">Acerca de</string>
+    <string name="about_tagline">Tu dinero, bajo control</string>
+    <string name="about_description">Registra facturas y gastos del día a día, controla tu presupuesto mensual y entiende tus hábitos de un vistazo.</string>
+    <string name="about_footer">© %1$d Vesta</string>
     <string name="version_format">Versión %1$s</string>
     <string name="save_settings">Guardar ajustes</string>
     <string name="settings_saved">Ajustes guardados</string>

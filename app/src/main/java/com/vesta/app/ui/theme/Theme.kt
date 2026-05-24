@@ -38,5 +38,8 @@ val Border = Color(0x1AFFFFFF)
 val Error = Color(0xFFEF4444)
 val GlassBg = Color(0x14FFFFFF)
 val GlassBorder = Color(0x1AFFFFFF)
+/** Snackbar toast: mostly opaque so content stays readable over the UI. */
+val SnackbarSurface = Color(0xF01C1C1C)
+val SnackbarBorder = Color(0x40FFFFFF)
 val Overlay = Color(0x99000000)
 val White = Color(0xFFFFFFFF)

@@ -15,17 +15,15 @@ class VestaApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        if (BuildConfig.DEBUG) {
-            applicationScope.launch(Dispatchers.IO) {
-                try {
-                    val db = AppDatabase.getInstance(this@VestaApplication)
-                    SampleDataSeeder.seedIfEmpty(
-                        db.invoiceDao(),
-                        db.invoiceProductDao()
-                    )
-                } catch (e: Exception) {
-                    Log.e(TAG, "Sample data seed failed", e)
-                }
+        applicationScope.launch(Dispatchers.IO) {
+            try {
+                val db = AppDatabase.getInstance(this@VestaApplication)
+                SampleDataSeeder.seedIfEmpty(
+                    db.invoiceDao(),
+                    db.invoiceProductDao()
+                )
+            } catch (e: Exception) {
+                Log.e(TAG, "Sample data seed failed", e)
             }
         }
     }

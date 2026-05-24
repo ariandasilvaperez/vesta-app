@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.Flow
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Calendar
 import java.util.Locale
 
 class InvoiceRepository(
@@ -175,23 +174,15 @@ class InvoiceRepository(
     }
 
     fun getSpentThisMonth(): Flow<Double> = kotlinx.coroutines.flow.flow {
-        val cal = Calendar.getInstance()
-        cal.set(Calendar.DAY_OF_MONTH, 1)
-        cal.set(Calendar.HOUR_OF_DAY, 0)
-        cal.set(Calendar.MINUTE, 0)
-        cal.set(Calendar.SECOND, 0)
-        val start = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(cal.time)
-        emit(invoiceDao.getSpentSince(start))
+        emit(getSpentInMonth(YearMonth.now(ZoneId.systemDefault())))
     }
 
-    suspend fun getSpentThisMonthSync(): Double {
-        val cal = Calendar.getInstance()
-        cal.set(Calendar.DAY_OF_MONTH, 1)
-        cal.set(Calendar.HOUR_OF_DAY, 0)
-        cal.set(Calendar.MINUTE, 0)
-        cal.set(Calendar.SECOND, 0)
-        val start = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(cal.time)
-        return invoiceDao.getSpentSince(start)
+    suspend fun getSpentThisMonthSync(): Double =
+        getSpentInMonth(YearMonth.now(ZoneId.systemDefault()))
+
+    suspend fun getSpentInMonth(ym: YearMonth): Double {
+        val (start, end) = monthRangeIso(ym)
+        return invoiceDao.getSpentInDueDateRange(start, end)
     }
 
     /** Total spent: sum of all expenses in the database. */

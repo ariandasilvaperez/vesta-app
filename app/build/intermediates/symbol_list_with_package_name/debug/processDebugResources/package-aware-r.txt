@@ -914,6 +914,7 @@ layout select_dialog_multichoice_material
 layout select_dialog_singlechoice_material
 layout support_simple_spinner_dropdown_item
 mipmap ic_launcher
+mipmap ic_launcher_round
 string abc_action_bar_home_description
 string abc_action_bar_up_description
 string abc_action_menu_overflow_description
@@ -941,6 +942,9 @@ string abc_searchview_description_voice
 string abc_shareactionprovider_share_with
 string abc_shareactionprovider_share_with_application
 string abc_toolbar_collapse_description
+string about_description
+string about_footer
+string about_tagline
 string add
 string add_product_line
 string amount_placeholder
@@ -999,6 +1003,7 @@ string form_validation_error
 string in_progress
 string indeterminate
 string invoice_amount
+string invoice_date
 string invoice_deleted_success
 string invoice_details
 string invoice_not_found
@@ -1075,7 +1080,6 @@ string no_invoices_match
 string no_invoices_yet
 string no_invoices_yet_add
 string not_selected
-string paid_on
 string product_line_title
 string product_name
 string product_name_placeholder

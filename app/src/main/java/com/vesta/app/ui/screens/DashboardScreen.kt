@@ -45,6 +45,8 @@ import com.vesta.app.ui.viewmodel.DashboardState
 import kotlinx.coroutines.flow.StateFlow
 import com.vesta.app.ui.util.appLocale
 import java.text.SimpleDateFormat
+import java.time.YearMonth
+import java.time.ZoneId
 import java.util.Date
 
 @Composable
@@ -190,6 +192,7 @@ fun DashboardScreen(
                     chartMonth = s.selectedChartMonth,
                     granularity = s.chartGranularity,
                     bars = s.chartBars,
+                    canGoToNextMonth = s.selectedChartMonth < YearMonth.now(ZoneId.systemDefault()),
                     onGranularityChange = onChartGranularityChange,
                     onPreviousMonth = onChartMonthPrevious,
                     onNextMonth = onChartMonthNext,
@@ -243,7 +246,7 @@ fun DashboardScreen(
             onClick = onAddInvoice,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(Design.ScreenPadding),
+                .padding(end = Design.ScreenPadding, bottom = Design.FabBottomPadding),
             shape = CircleShape,
             containerColor = primary,
             contentColor = MaterialTheme.colorScheme.onPrimary

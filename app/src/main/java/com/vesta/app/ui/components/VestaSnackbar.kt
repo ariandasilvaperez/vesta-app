@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,33 +17,57 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarData
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.vesta.app.ui.theme.GlassBg
-import com.vesta.app.ui.theme.GlassBorder
+import com.vesta.app.ui.theme.SnackbarBorder
+import com.vesta.app.ui.theme.SnackbarSurface
 import com.vesta.app.ui.theme.TextPrimary
+import kotlinx.coroutines.delay
+
+private const val SNACKBAR_VISIBLE_MS = 2_000L
+
+@Composable
+fun VestaSnackbarHost(
+    hostState: SnackbarHostState,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        SnackbarHost(hostState = hostState) { data ->
+            VestaSnackbar(data)
+        }
+    }
+}
 
 /**
- * Glass-style snackbar (pill shape, subtle border).
- * Success: green checkmark. Errors use the same layout with a check icon (or warning).
+ * Toast-style snackbar (pill shape, solid surface).
  */
 @Composable
 fun VestaSnackbar(
     snackbarData: SnackbarData,
     modifier: Modifier = Modifier
 ) {
+    LaunchedEffect(snackbarData) {
+        delay(SNACKBAR_VISIBLE_MS)
+        snackbarData.dismiss()
+    }
     val primary = MaterialTheme.colorScheme.primary
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .clip(RoundedCornerShape(9999.dp))
-            .background(GlassBg)
-            .border(1.dp, GlassBorder, RoundedCornerShape(9999.dp))
+            .background(SnackbarSurface)
+            .border(1.dp, SnackbarBorder, RoundedCornerShape(9999.dp))
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
         Row(

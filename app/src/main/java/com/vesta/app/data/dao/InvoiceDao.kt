@@ -49,6 +49,17 @@ interface InvoiceDao {
     @Query("SELECT COALESCE(SUM(amount), 0.0) FROM invoices WHERE dueDate >= :startOfMonth")
     suspend fun getSpentSince(startOfMonth: String): Double
 
+    @Query(
+        """
+        SELECT COALESCE(SUM(amount), 0.0) FROM invoices
+        WHERE dueDate >= :startInclusive
+        AND dueDate <= :endInclusive
+        AND length(dueDate) = 10
+        AND dueDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+        """
+    )
+    suspend fun getSpentInDueDateRange(startInclusive: String, endInclusive: String): Double
+
     @Query("SELECT COALESCE(SUM(amount), 0.0) FROM invoices")
     suspend fun getTotalExpenses(): Double
 

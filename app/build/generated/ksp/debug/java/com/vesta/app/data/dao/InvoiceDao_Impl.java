@@ -458,6 +458,45 @@ public final class InvoiceDao_Impl implements InvoiceDao {
   }
 
   @Override
+  public Object getSpentInDueDateRange(final String startInclusive, final String endInclusive,
+      final Continuation<? super Double> $completion) {
+    final String _sql = "\n"
+            + "        SELECT COALESCE(SUM(amount), 0.0) FROM invoices\n"
+            + "        WHERE dueDate >= ?\n"
+            + "        AND dueDate <= ?\n"
+            + "        AND length(dueDate) = 10\n"
+            + "        AND dueDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'\n"
+            + "        ";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 2);
+    int _argIndex = 1;
+    _statement.bindString(_argIndex, startInclusive);
+    _argIndex = 2;
+    _statement.bindString(_argIndex, endInclusive);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<Double>() {
+      @Override
+      @NonNull
+      public Double call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final Double _result;
+          if (_cursor.moveToFirst()) {
+            final double _tmp;
+            _tmp = _cursor.getDouble(0);
+            _result = _tmp;
+          } else {
+            _result = 0.0;
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
   public Object getTotalExpenses(final Continuation<? super Double> $completion) {
     final String _sql = "SELECT COALESCE(SUM(amount), 0.0) FROM invoices";
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
