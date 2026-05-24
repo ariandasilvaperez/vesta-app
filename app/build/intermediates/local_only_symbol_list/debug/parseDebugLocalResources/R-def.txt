@@ -1,0 +1,21 @@
+R_DEF: Internal format may change without notice
+local
+color brand_primary
+color ic_launcher_background
+color ic_launcher_foreground
+drawable ic_launcher_background
+drawable ic_launcher_foreground
+mipmap ic_launcher
+string app_name
+string chart_bar_day_cell_a11y_no_spend
+string chart_bar_day_cell_a11y_with_amount
+string chart_by_day
+string chart_by_week
+string chart_content_description
+string chart_empty_hint
+string chart_month_next
+string chart_month_prev
+string chart_section_title
+string chart_view_day
+string chart_view_week
+style Theme.Vesta

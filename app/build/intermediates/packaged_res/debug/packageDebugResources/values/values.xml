@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_primary">#0D59F2</color>
+    <color name="ic_launcher_background">#121212</color>
+    <color name="ic_launcher_foreground">@color/brand_primary</color>
+    <string name="app_name">Vesta</string>
+    <string name="chart_bar_day_cell_a11y_no_spend">%1$s, sin gasto</string>
+    <string name="chart_bar_day_cell_a11y_with_amount">%1$s, %2$s</string>
+    <string name="chart_by_day">Por día</string>
+    <string name="chart_by_week">Por semana</string>
+    <string name="chart_content_description">Gastos del mes %1$s, vista %2$s, total %3$s</string>
+    <string name="chart_empty_hint">No hay gastos registrados en este mes.</string>
+    <string name="chart_month_next">Mes siguiente</string>
+    <string name="chart_month_prev">Mes anterior</string>
+    <string name="chart_section_title">Gastos del mes</string>
+    <string name="chart_view_day">por día</string>
+    <string name="chart_view_week">por semana</string>
+    <style name="Theme.Vesta" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">#121212</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#121212</item>
+        <item name="android:colorPrimary">@color/brand_primary</item>
+    </style>
+</resources>
