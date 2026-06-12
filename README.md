@@ -149,7 +149,7 @@ Release para presentación:
 
 ---
 
-## Qué demuestra este proyecto (para reclutadores)
+## Qué demuestra este proyecto
 
 - Desarrollo **Android nativo moderno** con Compose y Material 3
 - Diseño **MVVM** con separación UI / lógica / datos
