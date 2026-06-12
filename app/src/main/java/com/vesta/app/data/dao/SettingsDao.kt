@@ -13,5 +13,5 @@ interface SettingsDao {
     suspend fun get(key: String): String?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(settings: Settings)
+    suspend fun insert(settings: Settings) // upsert por clave
 }

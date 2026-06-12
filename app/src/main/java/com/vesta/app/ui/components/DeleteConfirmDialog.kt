@@ -35,6 +35,8 @@ import com.vesta.app.ui.theme.Error
 import com.vesta.app.ui.theme.TextPrimary
 import com.vesta.app.ui.theme.TextSecondary
 
+// Diálogo de confirmación a medida (Dialog + Box), no AlertDialog de Material.
+// usePlatformDefaultWidth = false para controlar el ancho con padding lateral.
 @Composable
 fun DeleteConfirmDialog(
     onDismissRequest: () -> Unit,

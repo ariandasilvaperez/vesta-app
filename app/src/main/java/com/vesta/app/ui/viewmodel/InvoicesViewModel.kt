@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import androidx.lifecycle.viewModelScope
 
+// listado con búsqueda reactiva
 class InvoicesViewModel(private val repository: InvoiceRepository) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
@@ -25,9 +26,9 @@ class InvoicesViewModel(private val repository: InvoiceRepository) : ViewModel()
 
     init {
         _searchQuery
-            .debounce(200)
+            .debounce(200) // espero 200ms para no spamear la BD al escribir
             .distinctUntilChanged()
-            .flatMapLatest { query -> repository.searchInvoices(query) }
+            .flatMapLatest { query -> repository.searchInvoices(query) } // si cambia la query, cancelo la búsqueda anterior
             .onEach { _invoices.value = it }
             .launchIn(viewModelScope)
     }

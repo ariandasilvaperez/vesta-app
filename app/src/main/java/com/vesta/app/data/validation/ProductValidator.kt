@@ -2,6 +2,7 @@ package com.vesta.app.data.validation
 
 import com.vesta.app.data.model.InvoiceProductInput
 
+// Parseo y validación de líneas de producto en el formulario de factura
 object ProductValidator {
 
     const val MAX_NAME_LENGTH = 200
@@ -13,8 +14,9 @@ object ProductValidator {
     )
 
     /**
-     * null = a row with a name has invalid quantity/price; empty = no product lines.
-     * When [forSave] is false, partial invalid rows are skipped instead of failing.
+     * Convierte las filas del formulario a InvoiceProductInput.
+     * null = fila con nombre pero cantidad/precio mal (solo si forSave).
+     * Si forSave es false, las filas a medias se ignoran en vez de petar.
      */
     fun parseProductInputs(
         lines: List<ProductLineInput>,
@@ -22,7 +24,7 @@ object ProductValidator {
     ): List<InvoiceProductInput>? {
         val out = mutableListOf<InvoiceProductInput>()
         for (line in lines) {
-            if (line.name.isBlank()) continue
+            if (line.name.isBlank()) continue // fila vacía, la saltamos
             if (line.name.trim().length > MAX_NAME_LENGTH) {
                 if (forSave) return null else continue
             }

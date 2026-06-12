@@ -30,12 +30,14 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
+        // Singleton clásico de Room
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: buildDatabase(context).also { INSTANCE = it }
             }
         }
 
+        // v1→v2: tabla de líneas de producto con FK a invoices
         private val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
@@ -58,6 +60,10 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /*
+         * v2→v3: quitamos el campo type y nos quedamos solo con gastos (expense).
+         * Recreamos tabla porque SQLite no deja DROP COLUMN fácil en versiones viejas.
+         */
         private val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
@@ -95,6 +101,7 @@ abstract class AppDatabase : RoomDatabase() {
                 .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         super.onCreate(db)
+                        // objetivo mensual por defecto al instalar
                         db.execSQL("INSERT OR IGNORE INTO settings (key, value) VALUES ('monthly_goal', '3000')")
                     }
                 })

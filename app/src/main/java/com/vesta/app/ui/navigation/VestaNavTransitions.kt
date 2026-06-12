@@ -22,6 +22,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 
+// duración del fade — la usamos también en VestaNavHost para sincronizar el refresh del dashboard
 const val NAV_FADE_MS = 550
 
 fun AnimatedContentTransitionScope<NavBackStackEntry>.vestaFadeOut(): ExitTransition =
@@ -33,9 +34,7 @@ fun AnimatedContentTransitionScope<NavBackStackEntry>.vestaFadeOut(): ExitTransi
         targetAlpha = 0f
     )
 
-/**
- * Fades screen content in on mount. NavHost [exitTransition] handles fade-out when leaving.
- */
+// fade-in al montar la pantalla; el fade-out lo hace exitTransition del composable
 @Composable
 fun VestaScreenFadeIn(
     entry: NavBackStackEntry,
@@ -61,9 +60,7 @@ fun VestaScreenFadeIn(
     }
 }
 
-/**
- * [composable] with the same fade transition on every destination.
- */
+// wrapper de composable() para que todas las pantallas tengan la misma transición
 fun NavGraphBuilder.vestaComposable(
     route: String,
     arguments: List<NamedNavArgument> = emptyList(),
@@ -74,7 +71,7 @@ fun NavGraphBuilder.vestaComposable(
         route = route,
         arguments = arguments,
         deepLinks = deepLinks,
-        enterTransition = { EnterTransition.None },
+        enterTransition = { EnterTransition.None }, // el fade-in lo hace VestaScreenFadeIn
         exitTransition = { vestaFadeOut() },
         popEnterTransition = { EnterTransition.None },
         popExitTransition = { vestaFadeOut() },
@@ -86,6 +83,6 @@ fun NavGraphBuilder.vestaComposable(
     )
 }
 
-/** Returns to dashboard with the same back animation as a single pop. */
+// vuelve al dashboard de un golpe (sin ir pop a pop) manteniendo la animación de atrás
 fun NavHostController.popBackToDashboard(): Boolean =
     popBackStack(NavRoutes.Dashboard, inclusive = false)

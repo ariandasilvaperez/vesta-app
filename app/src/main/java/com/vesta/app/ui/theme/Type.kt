@@ -6,7 +6,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/** Single font family used across the app (matches the form screen). */
+// Tipografía Material3 personalizada; por ahora la fuente del sistema (Default).
+
 private val AppFont = FontFamily.Default
 
 val VestaTypography = Typography(

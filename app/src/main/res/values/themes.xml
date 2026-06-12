@@ -8,4 +8,8 @@
         <item name="android:colorPrimary">@color/brand_primary</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
     </style>
+
+    <style name="Theme.Vesta.Splash" parent="Theme.Vesta">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+    </style>
 </resources>

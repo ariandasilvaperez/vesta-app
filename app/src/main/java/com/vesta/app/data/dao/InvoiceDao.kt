@@ -21,6 +21,7 @@ interface InvoiceDao {
     @Query("SELECT * FROM invoices WHERE id = :id")
     suspend fun getById(id: Long): Invoice?
 
+    // Busca en cliente, descripción y nombres de producto; query ya viene escapada del SearchSanitizer
     @Query(
         """
         SELECT DISTINCT i.*
@@ -49,6 +50,7 @@ interface InvoiceDao {
     @Query("SELECT COALESCE(SUM(amount), 0.0) FROM invoices WHERE dueDate >= :startOfMonth")
     suspend fun getSpentSince(startOfMonth: String): Double
 
+    /* Suma por rango de dueDate; el GLOB filtra fechas mal formateadas que había en datos viejos */
     @Query(
         """
         SELECT COALESCE(SUM(amount), 0.0) FROM invoices
@@ -64,8 +66,8 @@ interface InvoiceDao {
     suspend fun getTotalExpenses(): Double
 
     /**
-     * Daily totals for expenses in [startInclusive, endInclusive] (ISO yyyy-MM-dd).
-     * Invalid-looking dueDate rows are excluded (length + GLOB) per chart spec.
+     * Totales diarios para el gráfico de un mes (dueDate entre start y end).
+     * Excluimos filas con dueDate raro (length + GLOB) para que el chart no pete.
      */
     @Query(
         """

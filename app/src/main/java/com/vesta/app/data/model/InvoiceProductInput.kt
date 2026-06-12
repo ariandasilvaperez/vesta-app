@@ -1,7 +1,8 @@
 package com.vesta.app.data.model
 
 /**
- * Product line when creating or updating an invoice (no DB id yet).
+ * Línea de producto al crear/editar factura.
+ * Todavía no tiene id de Room (eso se genera al insertar).
  */
 data class InvoiceProductInput(
     val name: String,

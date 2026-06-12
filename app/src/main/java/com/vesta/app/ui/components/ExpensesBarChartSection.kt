@@ -49,6 +49,7 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+// Sección del gráfico de gastos en el dashboard: mes, chips día/semana y barras dibujadas con Canvas.
 @Composable
 fun ExpensesBarChartSection(
     chartMonth: YearMonth,
@@ -178,9 +179,7 @@ fun ExpensesBarChartSection(
     }
 }
 
-/**
- * Day mode: fixed column width + horizontal scroll so each bar shows its day label.
- */
+// Modo día: muchas barras → scroll horizontal y ancho fijo por columna para que se lean las etiquetas.
 @Composable
 private fun DayChartWithScrollableLabels(bars: List<BarPoint>) {
     val money = LocalCurrencyFormat.current
@@ -247,6 +246,7 @@ private fun DayChartWithScrollableLabels(bars: List<BarPoint>) {
     }
 }
 
+// Modo semana: pocas barras → reparten el ancho con weight(1f), sin scroll.
 @Composable
 private fun WeekChartWithAmountsAndLabels(bars: List<BarPoint>) {
     val money = LocalCurrencyFormat.current
@@ -307,6 +307,7 @@ private fun ExpensesBarChart(bars: List<BarPoint>) {
     )
 }
 
+// Aquí pintamos las barras a mano: altura proporcional al máximo del mes (no librería de charts).
 @Composable
 private fun ExpensesBarChartInner(
     bars: List<BarPoint>,

@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="brand_primary">#0D59F2</color>
-    <color name="ic_launcher_background">#121212</color>
+    <color name="ic_launcher_background">#FFFFFF</color>
     <color name="ic_launcher_foreground">@color/brand_primary</color>
+    <color name="splash_background">#0A1628</color>
     <string name="about_description">Track invoices and everyday spending, stay on top of your monthly budget, and see where your money goes — all in one place.</string>
     <string name="about_footer">© %1$d Vesta</string>
     <string name="about_tagline">Your money, clearly organized</string>
@@ -102,5 +103,8 @@
         <item name="android:windowBackground">#121212</item>
         <item name="android:colorPrimary">@color/brand_primary</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+    <style name="Theme.Vesta.Splash" parent="Theme.Vesta">
+        <item name="android:windowBackground">@drawable/splash_background</item>
     </style>
 </resources>

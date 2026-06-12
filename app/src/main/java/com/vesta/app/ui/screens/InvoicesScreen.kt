@@ -42,6 +42,7 @@ import com.vesta.app.ui.theme.TextPrimary
 import com.vesta.app.ui.theme.TextSecondary
 import kotlinx.coroutines.flow.StateFlow
 
+// Listado completo de facturas con búsqueda por texto (filtra en el ViewModel).
 @Composable
 fun InvoicesScreen(
     searchQuery: StateFlow<String>,
@@ -91,6 +92,7 @@ fun InvoicesScreen(
                 }
             }
         }
+        // Campo redondeado tipo píldora; colores de Card para que encaje con el tema oscuro.
         OutlinedTextField(
             value = query,
             onValueChange = onSearchChange,

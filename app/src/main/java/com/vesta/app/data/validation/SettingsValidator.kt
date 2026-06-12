@@ -1,8 +1,9 @@
 package com.vesta.app.data.validation
 
+// Validación de ajustes (objetivo mensual, cuántas recientes mostrar...)
 object SettingsValidator {
 
-    const val MAX_MONTHLY_GOAL = 999_999_999.0
+    const val MAX_MONTHLY_GOAL = 999_999_999.0 // límite absurdo pero evita overflow raro
 
     data class SettingsInput(
         val monthlyGoalDisplay: Double,
@@ -17,6 +18,7 @@ object SettingsValidator {
     }
 
     fun validateRecentCount(count: Int?): ValidationResult {
+        // entre 1 y 20, si no la lista se llena demasiado o queda vacía
         if (count == null || count !in 1..20) {
             return ValidationResult.Invalid(ValidationError.RECENT_COUNT_INVALID)
         }
@@ -29,6 +31,7 @@ object SettingsValidator {
         return validateRecentCount(input.recentCount)
     }
 
+    // Acepta coma o punto decimal (usuarios españoles vs teclado US)
     fun parseMonthlyGoalText(text: String): Double? =
         text.replace(",", ".").replace(" ", "").trim().toDoubleOrNull()
 

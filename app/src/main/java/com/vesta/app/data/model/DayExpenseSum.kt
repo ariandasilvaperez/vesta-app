@@ -3,7 +3,8 @@ package com.vesta.app.data.model
 import androidx.room.ColumnInfo
 
 /**
- * Row mapping for daily expense aggregation queries (day of month 1–31).
+ * Resultado de la query que agrupa gastos por día del mes (1–31).
+ * Room mapea las columnas del SELECT a esto.
  */
 data class DayExpenseSum(
     @ColumnInfo(name = "dayOfMonth") val dayOfMonth: Int,

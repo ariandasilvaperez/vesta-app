@@ -30,6 +30,7 @@ import com.vesta.app.ui.util.appLocale
 import com.vesta.app.ui.util.formatDueDateDisplay
 import com.vesta.app.ui.util.LocalCurrencyFormat
 
+// Tarjeta clicable reutilizada en dashboard e listado de facturas.
 @Composable
 fun InvoiceCard(invoice: Invoice, onClick: () -> Unit) {
     val primary = MaterialTheme.colorScheme.primary
@@ -82,4 +83,5 @@ fun InvoiceCard(invoice: Invoice, onClick: () -> Unit) {
     }
 }
 
+// Fondo del círculo del símbolo €/$ (mismo truco que en DetailScreen).
 private val IconBoxBg = Color.Black.copy(alpha = 0.3f)

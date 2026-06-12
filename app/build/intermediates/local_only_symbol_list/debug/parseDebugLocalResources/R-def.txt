@@ -3,8 +3,11 @@ local
 color brand_primary
 color ic_launcher_background
 color ic_launcher_foreground
+color splash_background
 drawable ic_launcher_background
 drawable ic_launcher_foreground
+drawable splash_background
+drawable splash_screen
 mipmap ic_launcher
 mipmap ic_launcher_round
 string about_description
@@ -100,4 +103,5 @@ string update_invoice
 string version_format
 string view_all
 style Theme.Vesta
+style Theme.Vesta.Splash
 xml locales_config

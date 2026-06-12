@@ -3,16 +3,19 @@ package com.vesta.app.data.chart
 import com.vesta.app.data.model.DayExpenseSum
 import java.time.YearMonth
 
+// Utilidades para montar los datos del gráfico de gastos (rellenar huecos, semanas, etc.)
 object ExpenseChartAggregates {
 
+    /**
+     * La query solo devuelve días con gasto; aquí rellenamos con 0 los que no tienen nada
+     * para que el chart no se quede con huecos raros.
+     */
     fun dailySeriesWithZeros(rows: List<DayExpenseSum>, daysInMonth: Int): List<Double> {
         val byDay = rows.associate { it.dayOfMonth to it.total }
         return (1..daysInMonth).map { day -> byDay[day] ?: 0.0 }
     }
 
-    /**
-     * Spec buckets: days 1–7, 8–14, 15–21, 22–28, then remainder (29–N).
-     */
+    /* Trocea la serie diaria en bloques de 7 días (1-7, 8-14, 15-21...) y suma cada bloque */
     fun toWeeklyBuckets(daily: List<Double>): List<Double> {
         if (daily.isEmpty()) return emptyList()
         val buckets = mutableListOf<Double>()
@@ -25,6 +28,7 @@ object ExpenseChartAggregates {
         return buckets
     }
 
+    // Etiqueta tipo "1–7" o "22–28" para el eje X en modo semanal
     fun weekLabel(weekIndex: Int, daysInMonth: Int): String {
         val startDay = weekIndex * 7 + 1
         val endDay = minOf(startDay + 6, daysInMonth)

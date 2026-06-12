@@ -21,6 +21,10 @@ abstract class InvoiceProductDao {
     @Insert
     abstract suspend fun insertAll(products: List<InvoiceProduct>)
 
+    /**
+     * Al editar factura: borramos todas las líneas viejas e insertamos las nuevas.
+     * @Transaction para que no quede a medias si falla algo.
+     */
     @Transaction
     open suspend fun replaceForInvoice(invoiceId: Long, products: List<InvoiceProduct>) {
         deleteByInvoiceId(invoiceId)

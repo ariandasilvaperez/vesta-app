@@ -3,6 +3,7 @@ package com.vesta.app.data.validation
 import com.vesta.app.data.entity.Invoice
 import com.vesta.app.data.model.InvoiceProductInput
 
+// Reglas de negocio antes de guardar una factura/gasto
 object InvoiceValidator {
 
     const val MAX_CLIENT_NAME_LENGTH = 200
@@ -29,6 +30,7 @@ object InvoiceValidator {
         if (description != null && description.length > MAX_DESCRIPTION_LENGTH) {
             return ValidationResult.Invalid(ValidationError.DESCRIPTION_TOO_LONG)
         }
+        // Si hay productos, el importe sale de la suma de líneas; si no, del campo amount
         if (input.products.isNotEmpty()) {
             val sum = input.products.sumOf { it.quantity * it.unitPrice }
             if (sum <= 0) return ValidationResult.Invalid(ValidationError.AMOUNT_INVALID)
@@ -38,6 +40,7 @@ object InvoiceValidator {
         return ValidationResult.Ok
     }
 
+    /** Validación rápida de la entidad ya en BD (sin líneas de producto) */
     fun validateInvoiceEntity(invoice: Invoice): ValidationResult {
         return validate(
             InvoiceInput(
@@ -62,6 +65,7 @@ object InvoiceValidator {
         return ValidationResult.Ok
     }
 
+    // Lo que usa el repo antes de insert/update: id válido + fecha resuelta + productos
     fun validateForSave(
         invoice: Invoice,
         products: List<InvoiceProductInput>

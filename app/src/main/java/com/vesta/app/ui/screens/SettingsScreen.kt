@@ -66,6 +66,8 @@ import com.vesta.app.ui.viewmodel.SettingsUiState
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
+// Preferencias: objetivo mensual, idioma, moneda de visualización, color de marca y nº en dashboard.
+// Al guardar puede hacer falta recrear el locale (lo gestiona MainActivity vía onSettingsSaved).
 @Composable
 fun SettingsScreen(
     state: StateFlow<SettingsUiState>,
@@ -196,6 +198,7 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.labelSmall,
                     color = TextSecondary.copy(alpha = 0.7f)
                 )
+                // Paleta en filas de 4 círculos; Spacer rellena si la última fila va incompleta.
                 BrandColorPresets.argbs.toList().chunked(4).forEach { row ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),

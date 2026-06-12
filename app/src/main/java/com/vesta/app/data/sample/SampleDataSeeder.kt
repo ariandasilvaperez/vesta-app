@@ -7,8 +7,8 @@ import com.vesta.app.data.entity.InvoiceProduct
 import java.time.YearMonth
 
 /**
- * Seeds demo invoices only when the database is empty.
- * Used to exercise lists, search, and the expense chart without manual data entry.
+ * Mete datos de demo solo si la BD está vacía.
+ * Sirve para probar listas, búsqueda y el gráfico sin tener que crear 20 gastos a mano.
  */
 object SampleDataSeeder {
 
@@ -20,6 +20,7 @@ object SampleDataSeeder {
         val rows = mutableListOf<Pair<Invoice, List<Triple<String, Double, Double>>>>()
         var seq = 0L
 
+        // Helper local para no repetir el mismo boilerplate en cada add
         fun add(
             day: Int,
             amount: Double,
@@ -27,7 +28,7 @@ object SampleDataSeeder {
             description: String?,
             products: List<Triple<String, Double, Double>> = emptyList()
         ) {
-            val d = day.coerceIn(1, lastDay)
+            val d = day.coerceIn(1, lastDay) // por si el mes tiene 28/30 días
             val due = ym.atDay(d)
             seq += 1
             val inv = Invoice(
@@ -36,7 +37,7 @@ object SampleDataSeeder {
                 clientName = client,
                 dueDate = due.toString(),
                 description = description,
-                createdAt = System.currentTimeMillis() - seq * 3_600_000L
+                createdAt = System.currentTimeMillis() - seq * 3_600_000L // createdAt distinto para ordenar
             )
             rows.add(inv to products)
         }
@@ -67,6 +68,7 @@ object SampleDataSeeder {
             add(28, 95.0, "Express Hotel", "Work night stay")
         }
 
+        // Una del mes anterior para probar navegación en el chart
         val prev = ym.minusMonths(1)
         val prevLast = prev.lengthOfMonth()
         val prevDay = 12.coerceAtMost(prevLast)

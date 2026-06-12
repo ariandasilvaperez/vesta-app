@@ -11,11 +11,14 @@ import com.vesta.app.data.model.AppLanguage
 import java.text.SimpleDateFormat
 import java.util.Locale
 
+// Idioma activo inyectado en el árbol Compose (ver ProvideAppLocale).
+
 val LocalAppLanguage = staticCompositionLocalOf { AppLanguage.EN }
 
 @Composable
 fun appLocale(): Locale = Locale.forLanguageTag(LocalAppLanguage.current.tag)
 
+// ISO yyyy-MM-dd de Room → texto corto según idioma (MMM d, yyyy).
 fun formatDueDateDisplay(dueDateIso: String, locale: Locale): String = try {
     SimpleDateFormat("MMM d, yyyy", locale).format(
         SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(dueDateIso)!!
@@ -24,9 +27,8 @@ fun formatDueDateDisplay(dueDateIso: String, locale: Locale): String = try {
     dueDateIso
 }
 
-/**
- * Overrides Compose locale so [stringResource] picks the chosen language without activity recreate.
- */
+// Truco del TFG: crea un Context con Configuration localizada y lo inyecta en Compose.
+// Así stringResource y fechas siguen el idioma elegido sin recrear la Activity.
 @Composable
 fun ProvideAppLocale(
     language: AppLanguage,

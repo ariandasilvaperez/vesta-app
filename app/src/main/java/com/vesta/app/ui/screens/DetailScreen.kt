@@ -61,6 +61,8 @@ import com.vesta.app.ui.util.formatDueDateDisplay
 import com.vesta.app.ui.viewmodel.DeleteInvoiceResult
 import com.vesta.app.ui.viewmodel.DetailLoadState
 
+// Detalle de una factura: importe, cliente, productos y acciones editar / borrar.
+// El borrado pasa por DeleteConfirmDialog antes de llamar al ViewModel.
 @Composable
 fun DetailScreen(
     loadState: DetailLoadState,
@@ -72,6 +74,7 @@ fun DetailScreen(
     onDeleteFailed: () -> Unit = {}
 ) {
     LaunchedEffect(Unit) { onRefresh() }
+    // Estado local solo para mostrar u ocultar el diálogo de confirmación.
     var showDeleteDialog by remember { mutableStateOf(false) }
     if (showDeleteDialog) {
         DeleteConfirmDialog(
@@ -137,6 +140,7 @@ fun DetailScreen(
     }
 }
 
+// Contenido cuando la carga ha ido bien; reutiliza el layout del importe del formulario.
 @Composable
 private fun DetailContent(
     loadState: DetailLoadState.Loaded,
@@ -187,6 +191,7 @@ private fun DetailContent(
                 color = TextSecondary.copy(alpha = 0.7f)
             )
             Spacer(modifier = Modifier.height(Design.AmountLabelToNumberPadding))
+            // Separamos símbolo y cifra para alinearlo visualmente con FormScreen.
             val formattedAmount = money.format(inVoice.amount)
             val amountText = formattedAmount.removePrefix(money.symbol)
             Row(
@@ -266,6 +271,7 @@ private fun DetailContent(
     }
 }
 
+// Fila en tarjeta con icono (cliente, etc.); el chevron es decorativo de momento.
 @Composable
 private fun DetailRow(
     label: String,
@@ -366,6 +372,7 @@ private fun DetailCardProducts(products: List<InvoiceProduct>, money: CurrencyFo
     }
 }
 
+// Cantidades enteras sin decimales; si no, dos decimales y quitamos ceros de más.
 private fun formatQty(q: Double): String =
     if (q % 1.0 == 0.0) q.toLong().toString() else String.format(java.util.Locale.US, "%.2f", q).trimEnd('0').trimEnd('.')
 

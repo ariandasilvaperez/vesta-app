@@ -59,6 +59,8 @@ import com.vesta.app.ui.viewmodel.SaveInvoiceResult
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
+// Alta y edición de factura. Misma pantalla; isEdit cambia textos y el mensaje de éxito.
+// Los cambios de campos van al ViewModel por callbacks (patrón unidireccional).
 @Composable
 fun FormScreen(
     state: StateFlow<FormState>,
@@ -89,6 +91,7 @@ fun FormScreen(
         if (isEdit) R.string.invoice_updated_success else R.string.invoice_saved_success
     )
 
+    // En edición puede tardar en cargar la factura desde Room.
     when (loadState) {
         FormLoadState.Loading -> {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -103,6 +106,7 @@ fun FormScreen(
         FormLoadState.Ready -> Unit
     }
 
+    // Insets a cero: el scroll lo gestiona la Column, no el sistema de barras.
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { innerPadding ->
@@ -162,6 +166,7 @@ fun FormScreen(
                         color = TextPrimary.copy(alpha = 0.6f)
                     )
                     Spacer(modifier = Modifier.size(8.dp))
+                    // Importe grande sin caja visible: indicadores transparentes, solo el número.
                     OutlinedTextField(
                         value = s.amount,
                         onValueChange = onAmountChange,
@@ -197,6 +202,7 @@ fun FormScreen(
                     .padding(horizontal = Design.ScreenPadding),
                 verticalArrangement = Arrangement.spacedBy(32.dp)
             ) {
+                // Campos con estilo "línea inferior" (UnderlineField), coherente con Ajustes.
                 UnderlineField(
                     label = stringResource(R.string.client_name),
                     value = s.clientName,
@@ -315,6 +321,7 @@ fun FormScreen(
                 )
             }
         }
+            // Snackbar propio centrado (validación / error al guardar).
             VestaSnackbarHost(
                 hostState = snackbarHostState,
                 modifier = Modifier.fillMaxSize()
@@ -345,6 +352,7 @@ private fun NotFoundContent(message: String, onBack: () -> Unit) {
     }
 }
 
+// Bloque de una línea de producto (nombre, cantidad, precio); se repite con forEachIndexed.
 @Composable
 private fun ProductLineEditor(
     index: Int,

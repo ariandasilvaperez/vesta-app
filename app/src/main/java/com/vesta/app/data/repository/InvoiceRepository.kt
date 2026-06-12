@@ -24,6 +24,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+// Repo único de la app — facturas, ajustes y datos del gráfico pasan por aquí.
+// Lo hice así en vez de varios repos porque el proyecto no es tan grande.
 class InvoiceRepository(
     private val invoiceDao: InvoiceDao,
     private val settingsDao: SettingsDao,
@@ -102,6 +104,7 @@ class InvoiceRepository(
                 sortOrder = index
             )
         }
+        // replace = delete + insert, más simple que diff línea a línea
         invoiceProductDao.replaceForInvoice(invoice.id, rows)
     }
 
@@ -185,7 +188,7 @@ class InvoiceRepository(
         return invoiceDao.getSpentInDueDateRange(start, end)
     }
 
-    /** Total spent: sum of all expenses in the database. */
+    /** Suma total de todos los gastos en BD */
     suspend fun getTotalExpenses(): Double = invoiceDao.getTotalExpenses()
 
     private fun monthRangeIso(ym: YearMonth): Pair<String, String> {
@@ -194,6 +197,7 @@ class InvoiceRepository(
         return start to end
     }
 
+    // Puntos del gráfico: query diaria → rellenar ceros → agrupar por día o semana
     suspend fun getExpenseChartPoints(ym: YearMonth, granularity: ChartGranularity): List<BarPoint> {
         val (start, end) = monthRangeIso(ym)
         val rows = invoiceDao.getDailyExpenseSums(start, end)
@@ -208,6 +212,7 @@ class InvoiceRepository(
         }
     }
 
+    // Acepta #AARRGGBB o sin #; si falla el parse, el caller usa el default
     private fun parseBrandArgbHex(raw: String): Int? {
         val t = raw.trim()
         return runCatching {

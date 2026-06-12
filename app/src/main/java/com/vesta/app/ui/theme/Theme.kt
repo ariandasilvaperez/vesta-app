@@ -3,6 +3,8 @@ package com.vesta.app.ui.theme
 import android.graphics.Color as AndroidColor
 import androidx.compose.ui.graphics.Color
 
+// Paleta fija de la app (tema oscuro). El primary real lo elige el usuario en Ajustes (brandArgb).
+
 object BrandColorPresets {
     val argbs: IntArray = intArrayOf(
         AndroidColor.parseColor("#FF0D59F2"),
@@ -23,22 +25,21 @@ fun colorFromArgb(argb: Int): Color = Color(
     alpha = AndroidColor.alpha(argb) / 255f
 )
 
+// Azul por defecto si aún no hay preferencia guardada.
 val Primary = Color(0xFF0D59F2)
 val PrimaryContrast = Color(0xFFFFFFFF)
 val Background = Color(0xFF121212)
-/** Elevated surfaces: neutral gray, slightly lighter than [Background] for subtle depth. */
+// Gris neutro para tarjetas; un poco más claro que el fondo para separar capas.
 val Card = Color(0xFF1C1C1C)
-/** Primary text: neutral white (not the cool tint of slate-50 #F8FAFC). */
+// Textos sin tinte azulado (evitamos slate que se ve frío en OLED).
 val TextPrimary = Color(0xFFFAFAFA)
-/** Secondary text / hints / labels: neutral gray, same role as slate-400 without a blue cast. */
 val TextSecondary = Color(0xFFA3A3A3)
-/** Muted text on dark backgrounds (white with alpha). */
 val TextMuted = Color(0x80FAFAFA)
 val Border = Color(0x1AFFFFFF)
 val Error = Color(0xFFEF4444)
 val GlassBg = Color(0x14FFFFFF)
 val GlassBorder = Color(0x1AFFFFFF)
-/** Snackbar toast: mostly opaque so content stays readable over the UI. */
+// Casi opaco para que el mensaje se lea encima de cualquier pantalla.
 val SnackbarSurface = Color(0xF01C1C1C)
 val SnackbarBorder = Color(0x40FFFFFF)
 val Overlay = Color(0x99000000)

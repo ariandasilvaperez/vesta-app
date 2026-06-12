@@ -27,18 +27,23 @@ import com.vesta.app.ui.theme.VestaTheme
 import com.vesta.app.ui.util.CurrencyFormat
 import com.vesta.app.ui.util.LocalCurrencyFormat
 import com.vesta.app.ui.util.ProvideAppLocale
+import com.vesta.app.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 
+// Activity única de la app — monta Compose, el repo y el tema (color de marca, idioma, moneda).
+// No usamos Hilt ni nada raro: el InvoiceRepository se crea aquí a mano.
 class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.Theme_Vesta) // quita el splash theme antes de pintar Compose
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         hideSystemBars()
         val repository = buildRepository()
         setContent {
+            // idioma síncrono al arrancar para que la primera composición ya vaya traducida
             val initialLanguage = remember {
                 runBlocking(Dispatchers.IO) { repository.getAppLanguage() }
             }
@@ -72,7 +77,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        hideSystemBars()
+        hideSystemBars() // si el usuario sacó las barras con swipe, las ocultamos otra vez
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -89,6 +94,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun buildRepository(): InvoiceRepository {
+        // preferimos el Application context para el singleton de Room
         val db = (application as? VestaApplication)?.let { app ->
             AppDatabase.getInstance(app)
         } ?: AppDatabase.getInstance(this)

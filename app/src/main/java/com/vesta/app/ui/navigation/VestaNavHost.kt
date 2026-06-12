@@ -43,6 +43,7 @@ import com.vesta.app.ui.viewmodel.SettingsViewModelFactory
 import com.vesta.app.ui.viewmodel.SettingsSavedOutcome
 import kotlinx.coroutines.delay
 
+// grafo de navegación principal — aquí se cablean pantallas, VMs y callbacks de vuelta
 @Composable
 fun VestaNavHost(
     navController: NavHostController = rememberNavController(),
@@ -51,6 +52,7 @@ fun VestaNavHost(
     onCurrencyApplied: (DisplayCurrency) -> Unit = {},
     onLanguageApplied: (AppLanguage) -> Unit = {}
 ) {
+    // contador que fuerza recarga del dashboard; al volver hay que refrescar o se quedan datos viejos
     var dashboardRefreshTrigger by remember { mutableIntStateOf(0) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -60,6 +62,7 @@ fun VestaNavHost(
 
     fun scheduleDashboardRefresh() {
         scope.launch {
+            // esperamos a que termine el fade-out antes de recargar, si no se ve un parpadeo raro
             delay(NAV_FADE_MS.toLong())
             dashboardRefreshTrigger++
         }
@@ -81,6 +84,7 @@ fun VestaNavHost(
         goBackToDashboard()
         onBrandArgbApplied(outcome.brandArgb)
         onCurrencyApplied(outcome.displayCurrency)
+        // cambio de idioma requiere recrear la Activity desde MainActivity
         if (outcome.languageChanged) {
             onLanguageApplied(outcome.appLanguage)
         }
@@ -174,7 +178,7 @@ fun VestaNavHost(
         ) { backStackEntry ->
             val invoiceId = backStackEntry.arguments?.getLong("invoiceId") ?: 0L
             if (invoiceId <= 0L) {
-                LaunchedEffect(Unit) { goBackOneScreen() }
+                LaunchedEffect(Unit) { goBackOneScreen() } // id inválido, nos vamos
                 return@vestaComposable
             }
             val viewModel: com.vesta.app.ui.viewmodel.DetailViewModel = viewModel(

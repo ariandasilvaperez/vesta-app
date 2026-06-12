@@ -31,6 +31,7 @@ sealed class SaveSettingsResult {
     data class Ok(val languageChanged: Boolean) : SaveSettingsResult()
 }
 
+// lo que MainActivity necesita aplicar al guardar (tema, moneda, idioma)
 data class SettingsSavedOutcome(
     val brandArgb: Int,
     val displayCurrency: DisplayCurrency,
@@ -45,6 +46,7 @@ class SettingsViewModel(
     private val _state = MutableStateFlow(SettingsUiState())
     val state: StateFlow<SettingsUiState> = _state.asStateFlow()
 
+    // guardamos el idioma al abrir la pantalla para saber si hay que recrear la Activity
     private var languageAtLoad: AppLanguage = AppLanguage.EN
 
     init {
@@ -55,7 +57,7 @@ class SettingsViewModel(
         val currency = repository.getDisplayCurrency()
         val language = repository.getAppLanguage()
         languageAtLoad = language
-        val goalEur = repository.getMonthlyGoal()
+        val goalEur = repository.getMonthlyGoal() // en BD siempre EUR
         val recent = repository.getRecentInvoicesCount()
         val brandArgb = repository.getBrandArgb()
         val goalDisplay = CurrencyConverter.toDisplay(goalEur, currency)
@@ -89,6 +91,7 @@ class SettingsViewModel(
         _state.update { current ->
             val amountStr = current.monthlyGoalText.replace(",", ".").replace(" ", "").trim()
             val displayAmount = amountStr.toDoubleOrNull()
+            // al cambiar moneda convertimos el objetivo para que el número "signifique lo mismo"
             val convertedText = if (displayAmount != null && displayAmount > 0) {
                 val canonical = CurrencyConverter.toCanonical(displayAmount, current.displayCurrency)
                 val newDisplay = CurrencyConverter.toDisplay(canonical, v)

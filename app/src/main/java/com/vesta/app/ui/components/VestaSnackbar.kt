@@ -31,8 +31,10 @@ import com.vesta.app.ui.theme.SnackbarSurface
 import com.vesta.app.ui.theme.TextPrimary
 import kotlinx.coroutines.delay
 
+// Duración fija: el snackbar de Material a veces se queda demasiado tiempo en pantalla.
 private const val SNACKBAR_VISIBLE_MS = 2_000L
 
+// Host centrado en pantalla (no abajo como el Snackbar por defecto).
 @Composable
 fun VestaSnackbarHost(
     hostState: SnackbarHostState,
@@ -48,9 +50,7 @@ fun VestaSnackbarHost(
     }
 }
 
-/**
- * Toast-style snackbar (pill shape, solid surface).
- */
+// Toast tipo píldora con borde; LaunchedEffect lo cierra solo a los 2 s.
 @Composable
 fun VestaSnackbar(
     snackbarData: SnackbarData,

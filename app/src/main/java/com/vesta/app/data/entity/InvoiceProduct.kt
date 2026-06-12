@@ -12,7 +12,7 @@ import androidx.room.PrimaryKey
             entity = Invoice::class,
             parentColumns = ["id"],
             childColumns = ["invoiceId"],
-            onDelete = ForeignKey.CASCADE
+            onDelete = ForeignKey.CASCADE // si borras la factura, se van las líneas solas
         )
     ],
     indices = [Index("invoiceId")]
@@ -24,7 +24,7 @@ data class InvoiceProduct(
     val name: String,
     val quantity: Double,
     val unitPrice: Double,
-    val sortOrder: Int = 0
+    val sortOrder: Int = 0 // orden en pantalla, no confundir con id
 ) {
     fun lineTotal(): Double = quantity * unitPrice
 }

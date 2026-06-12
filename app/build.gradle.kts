@@ -15,11 +15,31 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
+        // Obliga a empaquetar ARM + x86. Si solo aparece x86_64, el móvil rechaza la instalación.
+        ndk {
+            abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+        }
+    }
+
+    splits {
+        abi {
+            isEnable = false
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            isDebuggable = false
+            // Android no instala APKs sin firma en un móvil real (solo emulador/IDE).
+            // Para entregar en la escuela: mismo build release, firmado con la keystore debug automática.
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -61,4 +81,78 @@ dependencies {
     ksp("androidx.room:room-compiler:$roomVersion")
 
     testImplementation("junit:junit:4.13.2")
+}
+
+// Release para presentación en el móvil (firmado). NO uses app-release-unsigned.apk.
+tasks.register<Copy>("apkPresentacion") {
+    group = "build"
+    description = "Release para la escuela: app/dist/Vesta-presentacion.apk (instalable en el móvil)"
+    dependsOn("assembleRelease")
+    from(layout.buildDirectory.dir("outputs/apk/release"))
+    include("app-release.apk")
+    into(layout.projectDirectory.dir("dist"))
+    rename { "Vesta-presentacion.apk" }
+    doFirst {
+        val unsigned = layout.buildDirectory.file("outputs/apk/release/app-release-unsigned.apk").get().asFile
+        if (unsigned.exists()) {
+            logger.lifecycle(
+                "Ignora app-release-unsigned.apk — Android no lo instala en el teléfono. " +
+                    "Usa app-release.apk o ejecuta: gradlew :app:apkPresentacion"
+            )
+        }
+    }
+}
+
+tasks.register<Copy>("apkParaMovil") {
+    group = "build"
+    description = "Debug universal en app/dist/Vesta-para-movil.apk"
+    dependsOn("assembleDebug")
+    from(layout.buildDirectory.dir("outputs/apk/debug"))
+    include("app-debug.apk")
+    into(layout.projectDirectory.dir("dist"))
+    rename { "Vesta-para-movil.apk" }
+}
+
+// Las tareas assemble* las crea el plugin Android; hay que enlazarlas después.
+afterEvaluate {
+    tasks.named("assembleRelease") {
+        doLast {
+            val signed = layout.buildDirectory.file("outputs/apk/release/app-release.apk").get().asFile
+            val unsigned = layout.buildDirectory.file("outputs/apk/release/app-release-unsigned.apk").get().asFile
+            if (signed.exists()) {
+                logger.lifecycle("Release INSTALABLE (presentación): ${signed.absolutePath}")
+            }
+            if (unsigned.exists()) {
+                logger.lifecycle("Release NO instalable (sin firma): ${unsigned.absolutePath}")
+            }
+            verifyApkHasArmIfNeeded(signed)
+        }
+    }
+
+    tasks.named("assembleDebug") {
+        doLast {
+            val apk = layout.buildDirectory.file("outputs/apk/debug/app-debug.apk").get().asFile
+            if (!apk.exists()) return@doLast
+            logger.lifecycle("Vesta assembleDebug → ${apk.absolutePath}")
+            verifyApkHasArmIfNeeded(apk)
+        }
+    }
+}
+
+fun verifyApkHasArmIfNeeded(apk: java.io.File) {
+    if (!apk.exists()) return
+    val abis = zipTree(apk)
+        .matching { include("lib/*/**") }
+        .files
+        .map { it.parentFile.name }
+        .distinct()
+        .sorted()
+    if (abis.isEmpty()) return
+    logger.lifecycle("ABIs en ${apk.name}: $abis")
+    if (abis.none { it.startsWith("arm") }) {
+        throw GradleException(
+            "El APK no incluye ARM (solo $abis). Build → Clean Project → Build APK(s). " +
+                "No copies el APK de app/build/intermediates/apk/."
+        )
+    }
 }

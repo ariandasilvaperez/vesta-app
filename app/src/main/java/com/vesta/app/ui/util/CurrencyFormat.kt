@@ -6,6 +6,8 @@ import com.vesta.app.data.util.CurrencyConverter
 import java.util.Locale
 import kotlin.math.roundToInt
 
+// Formatea importes: en BD van en EUR; aquí convertimos y mostramos € o $ según Ajustes.
+
 data class CurrencyFormat(val currency: DisplayCurrency) {
 
     val symbol: String get() = currency.symbol
@@ -24,9 +26,11 @@ data class CurrencyFormat(val currency: DisplayCurrency) {
         }
     }
 
+    // Dashboard: sin decimales para que quepa en la barra de presupuesto.
     fun formatCompact(amountEur: Double): String =
         "${currency.symbol}${toDisplay(amountEur).roundToInt()}"
 
+    // Gráfico: siempre dos decimales encima de cada barra.
     fun formatChart(amountEur: Double): String =
         currency.symbol + String.format(Locale.US, "%.2f", toDisplay(amountEur))
 
@@ -35,4 +39,5 @@ data class CurrencyFormat(val currency: DisplayCurrency) {
     }
 }
 
+// CompositionLocal: cualquier Composable hijo lee la moneda sin pasar parámetros.
 val LocalCurrencyFormat = compositionLocalOf { CurrencyFormat.default() }

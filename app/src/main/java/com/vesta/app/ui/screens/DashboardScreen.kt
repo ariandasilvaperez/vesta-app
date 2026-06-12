@@ -49,6 +49,8 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.util.Date
 
+// Home de Vesta: presupuesto del mes, gráfico de gastos y últimas facturas.
+// El estado viene del ViewModel (StateFlow); esta pantalla solo compone la UI.
 @Composable
 fun DashboardScreen(
     state: StateFlow<DashboardState>,
@@ -65,12 +67,14 @@ fun DashboardScreen(
     val s by state.collectAsState()
     val primary = MaterialTheme.colorScheme.primary
     val money = LocalCurrencyFormat.current
+    // Refresca al montar y cuando cambia refreshTrigger (p. ej. al volver del formulario).
     LaunchedEffect(Unit) {
         onRefresh()
     }
     LaunchedEffect(refreshTrigger) {
         onRefresh()
     }
+    // Box para superponer el FAB sobre el LazyColumn sin perder scroll.
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier
@@ -149,6 +153,7 @@ fun DashboardScreen(
                     }
                 }
                 Spacer(modifier = Modifier.height(16.dp))
+                // Barra de progreso: ancho proporcional al gasto vs objetivo (coerce para no pasarse).
                 val progress = if (s.monthlyGoal > 0) {
                     (s.spentThisMonth / s.monthlyGoal).toFloat().coerceIn(0f, 1f)
                 } else {
@@ -188,6 +193,7 @@ fun DashboardScreen(
             }
 
             item {
+                // Gráfico de barras (componente aparte); el mes y la granularidad los controla el VM.
                 ExpensesBarChartSection(
                     chartMonth = s.selectedChartMonth,
                     granularity = s.chartGranularity,

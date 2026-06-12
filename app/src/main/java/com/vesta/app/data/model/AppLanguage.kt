@@ -8,6 +8,7 @@ enum class AppLanguage(val tag: String, @StringRes val labelResId: Int) {
     ES("es", R.string.language_spanish);
 
     companion object {
+        // Lee de settings; si viene basura o null → inglés
         fun fromStored(raw: String?): AppLanguage =
             entries.find { it.name == raw?.trim() } ?: EN
     }

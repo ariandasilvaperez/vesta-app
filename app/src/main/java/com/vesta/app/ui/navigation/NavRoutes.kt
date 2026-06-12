@@ -1,5 +1,6 @@
 package com.vesta.app.ui.navigation
 
+// rutas del NavHost — las que llevan {param} son plantillas, las funciones arman la URL real
 object NavRoutes {
     const val Dashboard = "dashboard"
     const val Settings = "settings"

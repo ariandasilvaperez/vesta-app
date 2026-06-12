@@ -6,9 +6,11 @@ import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.format.ResolverStyle
 
+// Fechas de vencimiento en ISO yyyy-MM-dd; si el usuario deja vacío, usamos hoy
 object DateValidator {
 
     private val ISO_PATTERN = Regex("""^\d{4}-\d{2}-\d{2}$""")
+    // STRICT para que no se cuelen cosas tipo 2024-02-30
     private val STRICT_FORMATTER = DateTimeFormatter.ofPattern("uuuu-MM-dd")
         .withResolverStyle(ResolverStyle.STRICT)
 
@@ -25,7 +27,7 @@ object DateValidator {
 
     fun isValidDueDate(raw: String): Boolean = normalizeDueDate(raw) != null
 
-    /** Blank input → today (device timezone). Non-blank must be a valid ISO date. */
+    /** Si viene vacío → hoy (zona del móvil). Si no, tiene que ser ISO válido. */
     fun resolveDueDate(raw: String): String? {
         if (raw.trim().isEmpty()) {
             return LocalDate.now(ZoneId.systemDefault()).format(DateTimeFormatter.ISO_LOCAL_DATE)

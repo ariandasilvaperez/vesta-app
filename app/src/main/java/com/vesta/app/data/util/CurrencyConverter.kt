@@ -4,11 +4,12 @@ import com.vesta.app.data.model.DisplayCurrency
 import java.util.Locale
 
 /**
- * Amounts are stored canonically in EUR. Display currency converts at UI and input boundaries.
+ * Conversión EUR ↔ moneda de visualización.
+ * Guardamos en EUR siempre en BD; aquí convertimos al mostrar o al guardar lo que escribe el user.
  */
 object CurrencyConverter {
 
-    /** Fixed offline rate: 1 EUR = [EUR_TO_USD] USD. */
+    // Tasa fija offline (no hay API de cambio en el proyecto)
     const val EUR_TO_USD = 1.09
 
     fun toDisplay(amountEur: Double, currency: DisplayCurrency): Double = when (currency) {
@@ -21,6 +22,7 @@ object CurrencyConverter {
         DisplayCurrency.USD -> displayAmount / EUR_TO_USD
     }
 
+    // Para rellenar inputs: si es entero no ponemos decimales feos
     fun formatForInput(value: Double): String {
         if (value % 1.0 == 0.0) return value.toLong().toString()
         return String.format(Locale.US, "%.2f", value)

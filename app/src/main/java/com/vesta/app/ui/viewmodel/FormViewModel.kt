@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+// una línea de producto en el formulario (todo en String porque viene del TextField)
 data class ProductLineState(
     val name: String = "",
     val quantity: String = "1",
@@ -34,7 +35,7 @@ data class FormState(
 sealed class FormLoadState {
     data object Loading : FormLoadState()
     data object Ready : FormLoadState()
-    data object NotFound : FormLoadState()
+    data object NotFound : FormLoadState() // edit con id que ya no existe en BD
 }
 
 sealed class SaveInvoiceResult {
@@ -43,9 +44,10 @@ sealed class SaveInvoiceResult {
     data object PersistenceFailed : SaveInvoiceResult()
 }
 
+// ViewModel del formulario crear/editar factura
 class FormViewModel(
     private val repository: InvoiceRepository,
-    private val editId: Long?
+    private val editId: Long? // null = alta nueva, Long = edición
 ) : ViewModel() {
 
     val isEdit: Boolean
@@ -68,12 +70,13 @@ class FormViewModel(
                     _loadState.value = FormLoadState.NotFound
                 } else {
                     val inv = wp.invoice
+                    // de EUR (canónico en BD) a la moneda que ve el usuario
                     _state.value = FormState(
                         amount = CurrencyConverter.formatForInput(
                             CurrencyConverter.toDisplay(inv.amount, currency)
                         ),
                         clientName = inv.clientName,
-                        dueDate = inv.dueDate.take(10),
+                        dueDate = inv.dueDate.take(10), // solo yyyy-MM-dd, sin hora
                         description = inv.description ?: "",
                         products = wp.products.map { p ->
                             ProductLineState(
@@ -139,6 +142,7 @@ class FormViewModel(
         refreshAmountFromProducts()
     }
 
+    // si hay productos con nombre, el importe total se calcula solo (no lo editas a mano)
     private fun refreshAmountFromProducts() {
         val s = _state.value
         val parsed = parseProductInputs(s, forSave = false) ?: return
@@ -159,6 +163,7 @@ class FormViewModel(
         val currency = repository.getDisplayCurrency()
         val productsDisplay = parseProductInputs(s, forSave = true)
             ?: return SaveInvoiceResult.ValidationFailed
+        // otra vez a EUR antes de guardar — la BD siempre en canónico
         val products = productsDisplay.map {
             InvoiceProductInput(
                 name = it.name,
@@ -171,6 +176,7 @@ class FormViewModel(
             products.sumOf { it.quantity * it.unitPrice }.takeIf { it > 0 }
                 ?: return SaveInvoiceResult.ValidationFailed
         } else {
+            // factura sin líneas de producto: importe manual del campo amount
             val amountStr = s.amount.replace(",", ".").replace(" ", "").trim()
             val displayAmount = amountStr.toDoubleOrNull()?.takeIf { it > 0 }
                 ?: return SaveInvoiceResult.ValidationFailed
@@ -207,6 +213,7 @@ class FormViewModel(
     }
 }
 
+// Factory porque FormViewModel necesita editId que viene de la ruta de navegación
 class FormViewModelFactory(
     private val repository: InvoiceRepository,
     private val editId: Long?

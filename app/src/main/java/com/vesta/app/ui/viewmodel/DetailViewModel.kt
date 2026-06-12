@@ -21,6 +21,7 @@ sealed class DeleteInvoiceResult {
     data object Failed : DeleteInvoiceResult()
 }
 
+// detalle de una factura concreta (id fijo de la ruta)
 class DetailViewModel(
     private val repository: InvoiceRepository,
     invoiceId: Long
@@ -47,6 +48,7 @@ class DetailViewModel(
         }
     }
 
+    // callback en vez de StateFlow porque la UI solo necesita el resultado una vez
     fun delete(onResult: (DeleteInvoiceResult) -> Unit) {
         viewModelScope.launch {
             try {

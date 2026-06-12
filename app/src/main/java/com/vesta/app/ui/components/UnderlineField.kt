@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.vesta.app.ui.theme.TextPrimary
 import com.vesta.app.ui.theme.TextSecondary
 
+// Campo de texto con solo una línea inferior; el divisor se pone azul al enfocar.
 @Composable
 fun UnderlineField(
     label: String,
@@ -69,6 +70,7 @@ fun UnderlineField(
                 cursorColor = primary
             )
         )
+        // offset negativo para pegar la línea al OutlinedTextField (que oculta su indicador).
         HorizontalDivider(
             thickness = 1.dp,
             color = if (focused) primary else TextPrimary.copy(alpha = 0.1f),

@@ -1,11 +1,12 @@
 package com.vesta.app.data.util
 
 /**
- * Strips characters that are not allowed while the user types in numeric fields.
+ * Filtra lo que el usuario teclea en campos numéricos/fecha
+ * para que no meta letras raras ni más de un separador decimal.
  */
 object NumericInputFilter {
 
-    /** Digits plus at most one decimal separator (`,` or `.`). */
+    /** Dígitos y como mucho una coma o punto decimal */
     fun filterDecimal(raw: String): String {
         val out = StringBuilder()
         var hasSeparator = false
@@ -21,11 +22,11 @@ object NumericInputFilter {
         return out.toString()
     }
 
-    /** Whole numbers only (e.g. recent invoices count). */
+    // Solo enteros (p.ej. cuántas facturas recientes mostrar)
     fun filterInteger(raw: String, maxLength: Int = Int.MAX_VALUE): String =
         raw.filter { it.isDigit() }.take(maxLength)
 
-    /** ISO date while typing: digits and hyphens, max 10 chars (`yyyy-MM-dd`). */
+    /* Fecha ISO mientras escribes: yyyy-MM-dd, max 10 chars */
     fun filterIsoDate(raw: String): String =
         raw.filter { it.isDigit() || it == '-' }.take(10)
 }

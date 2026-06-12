@@ -20,7 +20,7 @@
 15-->[androidx.core:core:1.15.0] C:\Users\dasil\OneDrive\Escritorio\Trabajo\wetransfer_apps-bigtv_2026-03-10_0957\OXOO-ANDROID\gradle\caches\8.9\transforms\e7b95cd61b10fcfdb9d9bb7456b4db7e\transformed\core-1.15.0\AndroidManifest.xml:26:22-94
 16
 17    <application
-17-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:3:5-21:19
+17-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:3:5-22:19
 18        android:name="com.vesta.app.VestaApplication"
 18-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:4:9-41
 19        android:allowBackup="true"
@@ -29,36 +29,37 @@
 20-->[androidx.core:core:1.15.0] C:\Users\dasil\OneDrive\Escritorio\Trabajo\wetransfer_apps-bigtv_2026-03-10_0957\OXOO-ANDROID\gradle\caches\8.9\transforms\e7b95cd61b10fcfdb9d9bb7456b4db7e\transformed\core-1.15.0\AndroidManifest.xml:28:18-86
 21        android:debuggable="true"
 22        android:extractNativeLibs="false"
+22-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:6:9-42
 23        android:icon="@mipmap/ic_launcher"
-23-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:6:9-43
+23-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:7:9-43
 24        android:label="@string/app_name"
-24-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:7:9-41
+24-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:8:9-41
 25        android:localeConfig="@xml/locales_config"
-25-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:10:9-51
+25-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:11:9-51
 26        android:roundIcon="@mipmap/ic_launcher_round"
-26-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:8:9-54
+26-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:9:9-54
 27        android:supportsRtl="true"
-27-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:9:9-35
+27-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:10:9-35
 28        android:testOnly="true"
 29        android:theme="@style/Theme.Vesta" >
-29-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:11:9-43
+29-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:12:9-43
 30        <activity
-30-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:12:9-20:20
+30-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:13:9-21:20
 31            android:name="com.vesta.app.MainActivity"
-31-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:13:13-41
+31-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:14:13-41
 32            android:exported="true"
-32-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:14:13-36
-33            android:theme="@style/Theme.Vesta" >
-33-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:15:13-47
+32-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:15:13-36
+33            android:theme="@style/Theme.Vesta.Splash" >
+33-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:16:13-54
 34            <intent-filter>
-34-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:16:13-19:29
+34-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:17:13-20:29
 35                <action android:name="android.intent.action.MAIN" />
-35-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:17:17-69
-35-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:17:25-66
+35-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:18:17-69
+35-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:18:25-66
 36
 37                <category android:name="android.intent.category.LAUNCHER" />
-37-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:18:17-77
-37-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:18:27-74
+37-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:19:17-77
+37-->C:\Users\dasil\OneDrive\Escritorio\Vesta project\VestaApp\app\src\main\AndroidManifest.xml:19:27-74
 38            </intent-filter>
 39        </activity>
 40

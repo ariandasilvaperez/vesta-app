@@ -24,6 +24,7 @@ data class DashboardState(
     val chartBars: List<BarPoint> = emptyList()
 )
 
+// datos del panel principal: resumen, gráfico y facturas recientes
 class DashboardViewModel(private val repository: InvoiceRepository) : ViewModel() {
 
     private val _state = MutableStateFlow(DashboardState())
@@ -33,12 +34,11 @@ class DashboardViewModel(private val repository: InvoiceRepository) : ViewModel(
         viewModelScope.launch { load() }
     }
 
-    /**
-     * 1. Monthly budget (from settings)
-     * 2. Spent = total of all recorded expenses (matches list/chart data regardless of due date month)
-     * 3. Remaining = budget - spent
-     * 4. Progress bar = spent / budget
-     */
+    // Carga todo el estado del dashboard:
+    // 1. objetivo mensual (ajustes)
+    // 2. gastado = total de gastos registrados (no filtra por mes de vencimiento)
+    // 3. restante = objetivo - gastado
+    // 4. barra de progreso = gastado / objetivo
     suspend fun load() {
         val monthlyGoal = repository.getMonthlyGoal()
         val totalSpent = repository.getTotalExpenses()
@@ -46,6 +46,7 @@ class DashboardViewModel(private val repository: InvoiceRepository) : ViewModel(
         val recent = repository.getRecentList(recentCount)
         val now = currentMonth()
         val storedChartMonth = repository.getChartSelectedMonthStored()
+        // no dejamos elegir un mes futuro en el gráfico
         val chartMonth = if (storedChartMonth.isAfter(now)) now else storedChartMonth
         if (chartMonth != storedChartMonth) {
             repository.setChartSelectedMonthStored(chartMonth)
@@ -90,7 +91,7 @@ class DashboardViewModel(private val repository: InvoiceRepository) : ViewModel(
         viewModelScope.launch {
             val now = currentMonth()
             val newMonth = _state.value.selectedChartMonth.plusMonths(1)
-            if (newMonth.isAfter(now)) return@launch
+            if (newMonth.isAfter(now)) return@launch // tampoco avanzamos más allá del mes actual
             repository.setChartSelectedMonthStored(newMonth)
             _state.update { it.copy(selectedChartMonth = newMonth) }
             refreshChart()
